@@ -55,7 +55,7 @@ jobs:
           trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
           for component in etl streamlit; do
             image="${registry_repo}-${component}:sha-${REVISION}"
-            docker tag "airroute-${component}:local" "$image"
+            docker tag "aifs-${component}:local" "$image"
             docker push "$image"
             digest=$(docker image inspect "$image" --format '{{index .RepoDigests 0}}')
             printf '%s: %s\n\n' "$component" "$digest" >> "$GITHUB_STEP_SUMMARY"

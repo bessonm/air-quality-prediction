@@ -127,9 +127,9 @@ de variables non secrètes à adapter au compte :
 ```bash
 export AWS_ACCOUNT_ID=123456789012
 export AWS_DEFAULT_REGION=eu-west-3
-export AWS_PROJECT=airroute-school
+export AWS_PROJECT=aifs-project
 export AIR_QUALITY_BUCKET=nom-du-bucket-existant
-export AIRROUTE_NAME="$AWS_PROJECT-$AWS_DEFAULT_REGION"
+export AIFS_NAME="$AWS_PROJECT-$AWS_DEFAULT_REGION"
 
 uv run --locked --only-group ops python scripts/render_iam.py \
   --account "$AWS_ACCOUNT_ID" --region "$AWS_DEFAULT_REGION" \
@@ -142,7 +142,7 @@ certains dépôts utilisent désormais des identifiants immuables dans ce champ.
 Adapter `--subject` à cette valeur, sans joker. Le fournisseur doit avoir l'audience
 `sts.amazonaws.com`. Voir la [documentation GitHub OIDC/AWS](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws).
 
-Les fichiers générés dans `/tmp/airroute-iam/` séparent :
+Les fichiers générés dans `/tmp/aifs-iam/` séparent :
 
 - `trust.json` : confiance OIDC limitée au dépôt et à l'environnement choisi.
 - `instance-boundary.json` : plafond de permissions du rôle EC2, SSM et préfixes
@@ -154,7 +154,7 @@ Les fichiers générés dans `/tmp/airroute-iam/` séparent :
 
 Les permissions de lecture globale requises par certaines API AWS utilisent
 `Resource: "*"`, limitées à la région quand applicable. Les mutations utilisent
-les tags `Project` et `ManagedBy=airroute-boto3`, les ARN de rôles exacts et le
+les tags `Project` et `ManagedBy=aifs-boto3`, les ARN de rôles exacts et le
 bucket choisi. Le rôle de provisioning ne peut pas retirer la boundary.
 Faire relire ces politiques et les valider avec IAM Access Analyzer avant usage
 réel ; les tests locaux ne remplacent pas cette validation dans le compte.
@@ -177,19 +177,19 @@ rôles existent, les vérifier et mettre à jour leurs politiques au lieu de cr�
 des doublons.
 
 ```bash
-aws iam create-policy --policy-name "$AIRROUTE_NAME-boundary" \
-  --policy-document file:///tmp/airroute-iam/instance-boundary.json
+aws iam create-policy --policy-name "$AIFS_NAME-boundary" \
+  --policy-document file:///tmp/aifs-iam/instance-boundary.json
 
-aws iam create-role --role-name "$AIRROUTE_NAME-github-infra" \
-  --assume-role-policy-document file:///tmp/airroute-iam/trust.json
-aws iam put-role-policy --role-name "$AIRROUTE_NAME-github-infra" \
-  --policy-name airroute-infra --policy-document file:///tmp/airroute-iam/infra-policy.json
+aws iam create-role --role-name "$AIFS_NAME-github-infra" \
+  --assume-role-policy-document file:///tmp/aifs-iam/trust.json
+aws iam put-role-policy --role-name "$AIFS_NAME-github-infra" \
+  --policy-name aifs-infra --policy-document file:///tmp/aifs-iam/infra-policy.json
 
-aws iam create-role --role-name "$AIRROUTE_NAME-github-deploy" \
+aws iam create-role --role-name "$AIFS_NAME-github-deploy" \
   --max-session-duration 10800 \
-  --assume-role-policy-document file:///tmp/airroute-iam/trust.json
-aws iam put-role-policy --role-name "$AIRROUTE_NAME-github-deploy" \
-  --policy-name airroute-deploy --policy-document file:///tmp/airroute-iam/deploy-policy.json
+  --assume-role-policy-document file:///tmp/aifs-iam/trust.json
+aws iam put-role-policy --role-name "$AIFS_NAME-github-deploy" \
+  --policy-name aifs-deploy --policy-document file:///tmp/aifs-iam/deploy-policy.json
 ```
 
 Le rôle de déploiement autorise des sessions de 3 heures pour suivre l'ETL jusqu'à
@@ -217,7 +217,7 @@ politique du rôle avec les permissions sur cette clé précise ; ne pas remplac
 son chiffrement pour contourner ce besoin.
 
 Dans la console Parameter Store, créer manuellement un paramètre **Standard,
-SecureString**, nommé `/airroute-school/geodair-api-key` (adapter au projet), avec
+SecureString**, nommé `/aifs-project/geodair-api-key` (adapter au projet), avec
 la clé AWS gérée `alias/aws/ssm`. Le script distant récupère sa valeur au moment
 du lancement et la supprime du fichier temporaire après l'exécution. La valeur
 n'apparaît ni dans la commande SSM ni dans les paramètres des workflows.
@@ -243,7 +243,7 @@ Configurer ses variables :
 |----------|--------|
 | `AWS_REGION` | Région du bucket, par défaut `eu-west-3`. |
 | `AIR_QUALITY_BUCKET` | Nom exact du bucket existant. |
-| `AWS_PROJECT` | `airroute-school` par défaut, constant durant tout le cycle de vie. |
+| `AWS_PROJECT` | `aifs-project` par défaut, constant durant tout le cycle de vie. |
 | `AWS_INSTANCE_TYPE` | Type revu dans le compte ; `t3.micro` par défaut. |
 | `AWS_INFRA_ROLE_ARN` | `arn:aws:iam::<compte>:role/<projet>-<région>-github-infra`. |
 | `AWS_DEPLOY_ROLE_ARN` | `arn:aws:iam::<compte>:role/<projet>-<région>-github-deploy`. |
@@ -320,7 +320,7 @@ concurrence et les opérations distantes un verrou `flock` sur l'instance.
 
 Une annulation côté GitHub ne garantit pas l'arrêt instantané d'une commande SSM.
 Vérifier son identifiant dans SSM avant de relancer. En cas d'interruption brutale,
-inspecter `airroute-etl` ou `airroute-streamlit-previous`, supprimer seulement le
+inspecter `aifs-etl` ou `aifs-streamlit-previous`, supprimer seulement le
 conteneur interrompu après diagnostic et redémarrer Streamlit si nécessaire.
 Les scripts refusent d'écraser ces états ambigus. Il n'y a pas de purge automatique
 des ressources non reconnues.

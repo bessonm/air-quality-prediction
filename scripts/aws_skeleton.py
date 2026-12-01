@@ -14,7 +14,7 @@ from botocore.exceptions import ClientError
 
 from init_s3 import initialize_bucket, PREFIXES
 
-MANAGER = 'airroute-boto3'
+MANAGER = 'aifs-boto3'
 SSM_CORE = 'arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore'
 ROOT = Path(__file__).resolve().parent
 
@@ -110,7 +110,7 @@ class Skeleton:
             self.iam.create_role(RoleName=self.name, AssumeRolePolicyDocument=json.dumps(trust), Tags=self.tags, PermissionsBoundary=self.boundary)
         self.iam.update_assume_role_policy(RoleName=self.name, PolicyDocument=json.dumps(trust))
         self.iam.attach_role_policy(RoleName=self.name, PolicyArn=SSM_CORE)
-        self.iam.put_role_policy(RoleName=self.name, PolicyName='airroute-data', PolicyDocument=json.dumps(
+        self.iam.put_role_policy(RoleName=self.name, PolicyName='aifs-data', PolicyDocument=json.dumps(
             instance_policy(self.args.bucket, self.args.region, self.account, self.args.parameter)))
         try:
             profile = self.iam.get_instance_profile(InstanceProfileName=self.name)['InstanceProfile']
@@ -254,7 +254,7 @@ class Skeleton:
     def run_command(self, instance_id, body, timeout=900):
         command = self.ssm.send_command(InstanceIds=[instance_id], DocumentName='AWS-RunShellScript',
             Comment=f'{self.args.project}: {self.args.command}', TimeoutSeconds=120,
-            Parameters={'commands': ["bash <<'AIRROUTE_SCRIPT'\nset -euo pipefail\n" + body + '\nAIRROUTE_SCRIPT'],
+            Parameters={'commands': ["bash <<'AIFS_SCRIPT'\nset -euo pipefail\n" + body + '\nAIFS_SCRIPT'],
                         'executionTimeout': [str(timeout)]})['Command']['CommandId']
         print(f'SSM command: {command}', flush=True)
         deadline = time.monotonic() + timeout + 180
@@ -361,7 +361,7 @@ class Skeleton:
                 if not missing(error):
                     raise
             try:
-                self.iam.delete_role_policy(RoleName=self.name, PolicyName='airroute-data')
+                self.iam.delete_role_policy(RoleName=self.name, PolicyName='aifs-data')
             except ClientError as error:
                 if not missing(error):
                     raise
@@ -387,7 +387,7 @@ class Skeleton:
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['plan', 'status', 'up', 'start', 'stop', 'destroy', 'deploy', 'etl'])
-    parser.add_argument('--project', default='airroute-school')
+    parser.add_argument('--project', default='aifs-project')
     parser.add_argument('--region', default=os.getenv('AWS_DEFAULT_REGION', 'eu-west-3'))
     parser.add_argument('--bucket', default=os.getenv('AIR_QUALITY_BUCKET'), required=not os.getenv('AIR_QUALITY_BUCKET'))
     parser.add_argument('--instance-type', default='t3.micro')

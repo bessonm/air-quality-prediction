@@ -11,7 +11,7 @@ from aws_skeleton import Skeleton, main, one, owned, tags, validate_image
 from init_s3 import initialize_bucket, PREFIXES
 from render_iam import policies
 
-BUCKET = 'airroute-test-bucket'
+BUCKET = 'aifs-test-bucket'
 ACCOUNT = '123456789012'
 
 
@@ -21,9 +21,9 @@ def client(service):
 
 def skeleton():
     obj = Skeleton.__new__(Skeleton)
-    obj.args = SimpleNamespace(project='airroute-school', region='eu-west-3', bucket=BUCKET,
-                               command='destroy', parameter='/airroute-school/geodair-api-key')
-    obj.name = 'airroute-school-eu-west-3'
+    obj.args = SimpleNamespace(project='aifs-project', region='eu-west-3', bucket=BUCKET,
+                               command='destroy', parameter='/aifs-project/geodair-api-key')
+    obj.name = 'aifs-project-eu-west-3'
     obj.tags = tags(obj.args.project)
     obj.filters = [{'Name': f'tag:{t["Key"]}', 'Values': [t['Value']]} for t in obj.tags]
     obj.session = Mock()
@@ -52,8 +52,8 @@ def test_image_reference_is_digest_and_repository_scoped():
 def test_duplicate_or_unowned_resources_are_refused():
     with pytest.raises(RuntimeError, match='Multiple'):
         one([{}, {}], 'instances')
-    assert owned({'Tags': tags('airroute-school')}, 'airroute-school')
-    assert not owned({'Tags': tags('another')}, 'airroute-school')
+    assert owned({'Tags': tags('aifs-project')}, 'aifs-project')
+    assert not owned({'Tags': tags('another')}, 'aifs-project')
     with pytest.raises(RuntimeError, match='ownership'):
         skeleton().require_owned({'Tags': []})
 
@@ -128,7 +128,7 @@ def test_destroy_only_project_resources_in_dependency_order():
 
 
 def test_boundary_and_deploy_role_cannot_delete_s3_or_grant_iam():
-    docs = policies(ACCOUNT, 'eu-west-3', 'airroute-school', BUCKET,
+    docs = policies(ACCOUNT, 'eu-west-3', 'aifs-project', BUCKET,
                     'repo:bessonm/air-quality-prediction:environment:aws-skeleton')
     for key in ['instance-boundary', 'deploy-policy']:
         actions = {a for s in docs[key]['Statement'] for a in s['Action']}

@@ -5,4 +5,4 @@ dnf install -y docker awscli-2
 systemctl enable --now docker
 systemctl enable --now amazon-ssm-agent
 # A bounded Docker log, with no public application or SSH ports opened.
-install -d -m 0700 /var/lib/airroute
+install -d -m 0700 /var/lib/aifs

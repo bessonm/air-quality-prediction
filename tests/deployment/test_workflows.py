@@ -16,7 +16,7 @@ def test_aws_workflows_are_manual_protected_and_serialized():
         doc = workflow(name)
         assert set(doc['on']) == {'workflow_dispatch'}
         assert doc['permissions'] == {'contents': 'read', 'id-token': 'write'}
-        assert doc['concurrency']['group'] == 'airroute-aws-skeleton'
+        assert doc['concurrency']['group'] == 'aifs-aws-skeleton'
         assert doc['jobs']['run']['environment'] == 'aws-skeleton'
         assert doc['on']['workflow_dispatch']['inputs']['acknowledge_costs']['default'] == 'false'
 

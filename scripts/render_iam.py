@@ -119,11 +119,11 @@ def main():
     parser.add_argument('--account', required=True)
     parser.add_argument('--bucket', required=True)
     parser.add_argument('--region', default='eu-west-3')
-    parser.add_argument('--project', default='airroute-school')
+    parser.add_argument('--project', default='aifs-project')
     parser.add_argument('--instance-type', default='t3.micro')
     parser.add_argument('--parameter', help='Custom Geodair SecureString path, matching aws_skeleton.py --parameter')
     parser.add_argument('--subject', required=True, help='Exact OIDC sub for the aws-skeleton GitHub environment; no wildcard')
-    parser.add_argument('--output', type=Path, default=Path('/tmp/airroute-iam'))
+    parser.add_argument('--output', type=Path, default=Path('/tmp/aifs-iam'))
     args = parser.parse_args()
     if not re.fullmatch(r'\d{12}', args.account) or '*' in args.subject or not args.subject.endswith(':environment:aws-skeleton'):
         parser.error('12 digit account and exact GitHub aws-skeleton environment subject required')

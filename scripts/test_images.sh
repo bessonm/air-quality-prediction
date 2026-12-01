@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-etl_image=${ETL_IMAGE:-airroute-etl:local}
-web_image=${STREAMLIT_IMAGE:-airroute-streamlit:local}
+etl_image=${ETL_IMAGE:-aifs-etl:local}
+web_image=${STREAMLIT_IMAGE:-aifs-streamlit:local}
 # Network disabled: this test must never call AWS or the source APIs.
 docker run --rm --network none "$etl_image" --help
 docker run --rm --network none --read-only --tmpfs /tmp:mode=1777 \
@@ -17,7 +17,7 @@ assert not app.exception and not app.error
 app.sidebar.selectbox[0].select("PM25").run(timeout=30)
 assert not app.exception and not app.error
 '
-container="airroute-smoke-$$"
+container="aifs-smoke-$$"
 trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
 docker run -d --name "$container" --network none --read-only \
   --tmpfs /tmp:mode=1777 "$web_image" >/dev/null

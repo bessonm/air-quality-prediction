@@ -1,10 +1,10 @@
-name: airroute
+name: aifs
 services:
   streamlit:
     build:
       context: .
       target: dashboard
-    image: airroute-streamlit:local
+    image: aifs-streamlit:local
     ports:
       - "127.0.0.1:8501:8501"
     read_only: true
@@ -22,7 +22,7 @@ services:
     build:
       context: .
       target: etl
-    image: airroute-etl:local
+    image: aifs-etl:local
     # Credentials supplied at execution time, never in the image.
     environment:
       AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-eu-west-3}

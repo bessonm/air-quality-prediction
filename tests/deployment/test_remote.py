@@ -26,7 +26,7 @@ elif a[0] == 'rm': state.pop(a[-1], None)
 elif a[0] == 'run':
     name = a[a.index('--name') + 1]
     state[name] = True
-    if name == 'airroute-etl': code = 19
+    if name == 'aifs-etl': code = 19
 path.write_text(json.dumps(state))
 sys.exit(code)
 '''
@@ -42,7 +42,7 @@ def run_remote(tmp_path, action, initial):
     state = tmp_path / 'state.json'
     state.write_text(json.dumps(initial))
     # Only redirect temporary host paths; all operational logic is the real script.
-    script = (ROOT / 'scripts/deploy_remote.sh').read_text().replace('/run/airroute-', str(tmp_path / 'airroute-'))
+    script = (ROOT / 'scripts/deploy_remote.sh').read_text().replace('/run/aifs-', str(tmp_path / 'aifs-'))
     env = dict(os.environ, PATH=f'{bin_dir}:{os.environ["PATH"]}', FAKE_STATE=str(state),
                ACTION=action, IMAGE='test-image', SKIP_INGESTION='1', REGION='eu-west-3',
                BUCKET='testing', PARAMETER='/testing')
@@ -51,21 +51,21 @@ def run_remote(tmp_path, action, initial):
 
 
 def test_failed_deployment_restores_previous_container(tmp_path):
-    result, state = run_remote(tmp_path, 'deploy', {'airroute-streamlit': True})
+    result, state = run_remote(tmp_path, 'deploy', {'aifs-streamlit': True})
     assert result.returncode != 0
-    assert state == {'airroute-streamlit': True}
+    assert state == {'aifs-streamlit': True}
     assert 'rolling back' in result.stdout
 
 
 def test_failed_etl_cleans_up_and_restarts_dashboard(tmp_path):
-    result, state = run_remote(tmp_path, 'etl', {'airroute-streamlit': True})
+    result, state = run_remote(tmp_path, 'etl', {'aifs-streamlit': True})
     assert result.returncode == 19
-    assert state == {'airroute-streamlit': True}
-    assert not list(tmp_path.glob('airroute-etl.*'))
+    assert state == {'aifs-streamlit': True}
+    assert not list(tmp_path.glob('aifs-etl.*'))
 
 
 def test_existing_etl_is_not_deleted_or_restarted(tmp_path):
-    original = {'airroute-streamlit': False, 'airroute-etl': True}
+    original = {'aifs-streamlit': False, 'aifs-etl': True}
     result, state = run_remote(tmp_path, 'etl', original)
     assert result.returncode != 0
     assert state == original

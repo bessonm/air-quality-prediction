@@ -15,7 +15,7 @@ permissions:
   contents: read
   id-token: write
 concurrency:
-  group: airroute-aws-skeleton
+  group: aifs-aws-skeleton
   cancel-in-progress: false
 jobs:
   run:
@@ -25,7 +25,7 @@ jobs:
     env:
       AWS_DEFAULT_REGION: ${{ vars.AWS_REGION || 'eu-west-3' }}
       AIR_QUALITY_BUCKET: ${{ vars.AIR_QUALITY_BUCKET }}
-      PROJECT: ${{ vars.AWS_PROJECT || 'airroute-school' }}
+      PROJECT: ${{ vars.AWS_PROJECT || 'aifs-project' }}
       INSTANCE_TYPE: ${{ vars.AWS_INSTANCE_TYPE || 't3.micro' }}
       ACKNOWLEDGE_COSTS: ${{ inputs.acknowledge_costs }}
     steps:
@@ -49,7 +49,7 @@ jobs:
         with:
           role-to-assume: ${{ vars.AWS_INFRA_ROLE_ARN }}
           aws-region: ${{ env.AWS_DEFAULT_REGION }}
-          role-session-name: airroute-${{ github.run_id }}
+          role-session-name: aifs-${{ github.run_id }}
           role-duration-seconds: 3600
       - name: Apply requested operation
         env:
