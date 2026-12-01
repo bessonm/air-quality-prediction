@@ -9,6 +9,7 @@ nav = [
   { "Accueil" = "index.md" },
   { "Données" = "data.md" },
   { "Décisions" = "decisions/index.md" },
+  { "Walking Skeleton AWS" = "deployment.md" },
   { "Architecture" = [
     { "Logique" = "arch/logic.md" },
     { "Physique" = "arch/physic.md" },

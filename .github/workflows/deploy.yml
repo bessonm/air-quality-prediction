@@ -1,0 +1,59 @@
+name: AWS skeleton deploy
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: 'Reviewed public GHCR image with immutable @sha256 digest'
+        type: string
+        required: true
+      acknowledge_costs:
+        description: 'Account eligibility, remaining credit and possible charges reviewed; authorize this run'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: airroute-aws-skeleton
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: aws-skeleton
+    env:
+      AWS_DEFAULT_REGION: ${{ vars.AWS_REGION || 'eu-west-3' }}
+      AIR_QUALITY_BUCKET: ${{ vars.AIR_QUALITY_BUCKET }}
+      PROJECT: ${{ vars.AWS_PROJECT || 'airroute-school' }}
+      INSTANCE_TYPE: ${{ vars.AWS_INSTANCE_TYPE || 't3.micro' }}
+      ACKNOWLEDGE_COSTS: ${{ inputs.acknowledge_costs }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install uv==0.13.10
+      - name: Check configuration and explicit cost approval
+        env:
+          OPERATION: deploy
+        run: |
+          test -n "$AIR_QUALITY_BUCKET"
+          case "$OPERATION" in
+            up|start|deploy|etl) test "$ACKNOWLEDGE_COSTS" = true ;;
+          esac
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_DEFAULT_REGION }}
+          role-session-name: airroute-${{ github.run_id }}
+          role-duration-seconds: 3600
+      - name: Run through Systems Manager
+        env:
+          IMAGE: ${{ inputs.image }}
+        run: |
+          args=(deploy --project "$PROJECT" --region "$AWS_DEFAULT_REGION"
+                --bucket "$AIR_QUALITY_BUCKET" --repository "${GITHUB_REPOSITORY,,}"
+                --image "$IMAGE" --apply --acknowledge-costs)
+          uv run --locked --only-group ops python scripts/aws_skeleton.py "${args[@]}"

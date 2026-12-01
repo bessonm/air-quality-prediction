@@ -21,7 +21,7 @@ container="airroute-smoke-$$"
 trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
 docker run -d --name "$container" --network none --read-only \
   --tmpfs /tmp:mode=1777 "$web_image" >/dev/null
-for attempt in $(seq 1 30); do
+for _ in $(seq 1 30); do
   if docker exec "$container" python -c \
     "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health',timeout=2).read()==b'ok'" 2>/dev/null; then
     echo 'Streamlit container healthy; both images passed offline smoke tests.'

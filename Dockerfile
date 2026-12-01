@@ -10,15 +10,17 @@ COPY pyproject.toml uv.lock ./
 RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --no-create-home app
 
 FROM base AS etl
-RUN uv sync --locked --only-group etl --no-install-project
+RUN uv sync --no-cache --locked --only-group etl --no-install-project
 COPY src/ ./src/
-COPY scripts/ ./scripts/
+COPY scripts/run_pipeline.py scripts/ingest_geodair.py scripts/ingest_meteofrance.py \
+     scripts/ingest_openmeteo.py scripts/transform_pollution.py scripts/transform_weather.py \
+     scripts/merge_datasets.py scripts/validate_data.py ./scripts/
 RUN mkdir /app/logs && chown app:app /app/logs
 USER app
 ENTRYPOINT ["python", "scripts/run_pipeline.py"]
 
 FROM base AS dashboard
-RUN uv sync --locked --only-group dashboard --no-install-project
+RUN uv sync --no-cache --locked --only-group dashboard --no-install-project
 COPY dashboard/app.py ./dashboard/app.py
 COPY artifacts/cnn_lstm/forecast/NO2_forecast.csv \
      artifacts/cnn_lstm/forecast/PM25_forecast.csv \
