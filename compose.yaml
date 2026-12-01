@@ -1,0 +1,46 @@
+name: airroute
+services:
+  streamlit:
+    build:
+      context: .
+      target: dashboard
+    image: airroute-streamlit:local
+    ports:
+      - "127.0.0.1:8501:8501"
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    cpus: 1.0
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+  etl:
+    profiles: [etl]
+    build:
+      context: .
+      target: etl
+    image: airroute-etl:local
+    # Credentials supplied at execution time, never in the image.
+    environment:
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-eu-west-3}
+      AIR_QUALITY_BUCKET: ${AIR_QUALITY_BUCKET:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+      GEODAIR_API_KEY: ${GEODAIR_API_KEY:-}
+      AWS_EC2_METADATA_DISABLED: "true"
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+      - /app/logs:size=64m,uid=10001,gid=10001,mode=0700
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 768m
+    cpus: 1.0
+    restart: "no"
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}

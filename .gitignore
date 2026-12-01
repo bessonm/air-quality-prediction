@@ -228,3 +228,10 @@ __marimo__/
 /artifacts/mlflow/*.db*
 
 /logs/
+
+# Local deployment credentials and caches
+**/.terraform/
+*.tfstate*
+.env.*
+!.env.example
+.aws/

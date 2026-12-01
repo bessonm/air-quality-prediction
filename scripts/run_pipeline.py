@@ -10,12 +10,6 @@ from datetime import datetime, timezone
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from air_quality_prediction.storage import (
-    write_json,
-    BUCKET_NAME,
-    REGION,
-)
-
 import boto3
 
 # ==========================================
@@ -31,6 +25,13 @@ parser.add_argument(
 )
 
 args = parser.parse_args()
+
+# Parse --help before loading storage, which resolves AWS credentials/account.
+from air_quality_prediction.storage import (
+    write_json,
+    BUCKET_NAME,
+    REGION,
+)
 
 STEPS = [
     ("Geodair ingestion", "ingest_geodair.py"),

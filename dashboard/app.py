@@ -17,12 +17,7 @@ st.set_page_config(
     layout="wide"
 )
 
-ROOT = Path(__file__).resolve().parent
-
-while not (ROOT / ".git").exists():
-    if ROOT == ROOT.parent:
-        raise RuntimeError("Racine Git introuvable")
-    ROOT = ROOT.parent
+ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / "artifacts" / "cnn_lstm"
 FORECAST_DIR = ARTIFACTS / "forecast"
 

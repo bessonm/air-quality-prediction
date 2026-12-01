@@ -1,0 +1,20 @@
+# Allowlist: secrets, .git, raw data, notebooks and model checkpoints never enter context.
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!src/
+!src/**
+!scripts/
+!scripts/*.py
+!dashboard/
+!dashboard/app.py
+!artifacts/
+!artifacts/cnn_lstm/
+!artifacts/cnn_lstm/forecast/
+!artifacts/cnn_lstm/forecast/NO2_forecast.csv
+!artifacts/cnn_lstm/forecast/PM25_forecast.csv
+!artifacts/cnn_lstm/forecast/benchmark_multihorizon.csv
+!artifacts/cnn_lstm/forecast/prediction_coverage.csv
+**/__pycache__/
+**/*.pyc
