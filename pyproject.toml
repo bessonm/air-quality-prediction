@@ -39,7 +39,14 @@ etl = [
     "python-dotenv==1.2.4",
     "requests==2.34.2",
 ]
+ml = [
+    "mlflow>=3.0,<4",
+    "prophet>=1.5.0",
+    "xgboost>=3.4.1",
+    "boto3==1.44.15",
+]
 dashboard = [
+    { include-group = "ml" },
     "streamlit>=1.40",
     "plotly>=6",
     "pandas==3.1.2",

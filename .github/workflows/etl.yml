@@ -6,6 +6,11 @@ on:
         description: 'Reviewed public GHCR image with immutable @sha256 digest'
         type: string
         required: true
+      mode:
+        description: 'bootstrap imports Git LFS history; update only collects new data'
+        type: choice
+        options: [update, bootstrap]
+        default: update
       skip_ingestion:
         description: 'Only transformations and validation (no source downloads)'
         type: boolean
@@ -29,7 +34,7 @@ jobs:
       AWS_DEFAULT_REGION: ${{ vars.AWS_REGION || 'eu-west-3' }}
       AIR_QUALITY_BUCKET: ${{ vars.AIR_QUALITY_BUCKET }}
       PROJECT: ${{ vars.AWS_PROJECT || 'aifs-project' }}
-      INSTANCE_TYPE: ${{ vars.AWS_INSTANCE_TYPE || 't3.micro' }}
+      INSTANCE_TYPE: ${{ vars.AWS_INSTANCE_TYPE || 't3.small' }}
       ACKNOWLEDGE_COSTS: ${{ inputs.acknowledge_costs }}
     steps:
       - uses: actions/checkout@v7
@@ -49,17 +54,14 @@ jobs:
           esac
       - uses: aws-actions/configure-aws-credentials@v5
         with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ vars.AWS_PIPELINE_ROLE_ARN }}
           aws-region: ${{ env.AWS_DEFAULT_REGION }}
           role-session-name: aifs-${{ github.run_id }}
           role-duration-seconds: 10800
-      - name: Run through Systems Manager
+      - name: Initialize or update data on the runner
         env:
           IMAGE: ${{ inputs.image }}
+          DATA_MODE: ${{ inputs.mode }}
           SKIP_INGESTION: ${{ inputs.skip_ingestion || false }}
-        run: |
-          args=(etl --project "$PROJECT" --region "$AWS_DEFAULT_REGION"
-                --bucket "$AIR_QUALITY_BUCKET" --repository "${GITHUB_REPOSITORY,,}"
-                --image "$IMAGE" --apply --acknowledge-costs)
-          if [[ "$SKIP_INGESTION" == true ]]; then args+=(--skip-ingestion); fi
-          uv run --locked --only-group ops python scripts/aws_skeleton.py "${args[@]}"
+          OPERATION: data
+        run: bash scripts/run_ci_pipeline.sh

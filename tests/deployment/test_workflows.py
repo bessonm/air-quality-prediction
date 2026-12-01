@@ -12,7 +12,7 @@ def workflow(name):
 
 
 def test_aws_workflows_are_manual_protected_and_serialized():
-    for name in ['infra.yml', 'deploy.yml', 'etl.yml']:
+    for name in ['infra.yml', 'deploy.yml', 'etl.yml', 'train.yml']:
         doc = workflow(name)
         assert set(doc['on']) == {'workflow_dispatch'}
         assert doc['permissions'] == {'contents': 'read', 'id-token': 'write'}
@@ -35,8 +35,24 @@ def test_shell_syntax_in_workflows_and_remote_scripts():
     for path in (ROOT / '.github/workflows').glob('*.yml'):
         doc = workflow(path.name)
         for job in doc['jobs'].values():
-            for step in job['steps']:
+            for step in job.get('steps', []):
                 if 'run' in step:
                     subprocess.run(['bash', '-n'], input=step['run'], text=True, check=True)
-    for name in ['deploy_remote.sh', 'ec2-user-data.sh', 'test_images.sh']:
+    for name in ['deploy_remote.sh', 'ec2-user-data.sh', 'test_images.sh', 'run_ci_pipeline.sh']:
         subprocess.run(['bash', '-n', str(ROOT / 'scripts' / name)], check=True)
+
+
+def test_branch_trial_requires_opt_in_and_consumes_build_outputs():
+    doc = workflow('bootstrap.yml')
+    assert doc['on']['push']['branches'] == ['feat/dockerization']
+    trial = doc['jobs']['trial']
+    assert "vars.AWS_E2E_ENABLED == 'true'" in trial['if']
+    assert trial['environment'] == 'aws-skeleton'
+    assert doc['concurrency']['group'] == 'aifs-aws-skeleton'
+    assert doc['concurrency']['cancel-in-progress'] == 'false'
+    steps = trial['steps']
+    train = next(step for step in steps if step.get('id') == 'train')
+    assert train['env']['IMAGE'] == '${{ needs.images.outputs.streamlit_image }}'
+    deploy = next(step for step in steps if step.get('name') == 'Deploy immutable model release')
+    assert deploy['env']['RELEASE_ID'] == '${{ steps.train.outputs.release }}'
+    assert deploy['env']['IMAGE'] == train['env']['IMAGE']

@@ -1,5 +1,11 @@
 name: Skeleton CI and GHCR images
 on:
+  workflow_call:
+    outputs:
+      etl_image:
+        value: ${{ jobs.publish.outputs.etl_image }}
+      streamlit_image:
+        value: ${{ jobs.publish.outputs.streamlit_image }}
   pull_request:
   workflow_dispatch:
 permissions:
@@ -14,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          lfs: true
+          lfs: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v6
@@ -23,15 +29,20 @@ jobs:
       - run: python -m pip install uv==0.13.10
       - run: uv lock --check
       - run: uv run --locked --only-group test pytest tests/deployment -q
-      - run: docker compose --profile etl build
+      - run: docker compose --profile etl build --build-arg GIT_REVISION="$REVISION"
+        env:
+          REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
       - run: bash scripts/test_images.sh
       - run: uv run --locked --only-group dev zensical build --clean --strict
   publish:
     needs: verify
+    outputs:
+      etl_image: ${{ steps.publish.outputs.etl_image }}
+      streamlit_image: ${{ steps.publish.outputs.streamlit_image }}
     # Fork and Dependabot PRs are tested, but never receive a publishing token.
     if: >-
       github.actor != 'dependabot[bot]' &&
-      (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -40,11 +51,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          lfs: true
+          lfs: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - run: docker compose --profile etl build
+      - run: docker compose --profile etl build --build-arg GIT_REVISION="$REVISION"
+        env:
+          REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Publish reviewed-build candidates (no AWS deployment)
+        id: publish
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -58,5 +72,6 @@ jobs:
             docker tag "aifs-${component}:local" "$image"
             docker push "$image"
             digest=$(docker image inspect "$image" --format '{{index .RepoDigests 0}}')
+            printf '%s_image=%s\n' "$component" "$digest" >> "$GITHUB_OUTPUT"
             printf '%s: %s\n\n' "$component" "$digest" >> "$GITHUB_STEP_SUMMARY"
           done

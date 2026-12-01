@@ -142,7 +142,9 @@ def test_boundary_and_deploy_role_cannot_delete_s3_or_grant_iam():
     assert len(json.dumps(docs['infra-policy'], separators=(',', ':'))) < 10240
 
 
-def test_network_second_run_does_not_create_or_reopen_ports():
+@pytest.mark.parametrize('previous_ports', [None, [], [
+    {'IpProtocol': 'tcp', 'FromPort': 22, 'ToPort': 22, 'IpRanges': [{'CidrIp': '0.0.0.0/0'}]}]])
+def test_network_reconciles_public_port_idempotently(previous_ports):
     obj = skeleton()
     obj.args.vpc_cidr = '10.42.0.0/16'
     obj.args.subnet_cidr = '10.42.1.0/24'
@@ -154,12 +156,29 @@ def test_network_second_run_does_not_create_or_reopen_ports():
          'Routes': [{'DestinationCidrBlock': '0.0.0.0/0', 'GatewayId': 'igw-owned'}],
          'Associations': [{'SubnetId': 'subnet-owned'}]},
         {'VpcId': 'vpc-owned', 'SubnetId': 'subnet-owned', 'CidrBlock': obj.args.subnet_cidr},
-        {'VpcId': 'vpc-owned', 'GroupId': 'sg-owned', 'IpPermissions': [], 'IpPermissionsEgress': [
+        {'VpcId': 'vpc-owned', 'GroupId': 'sg-owned', 'IpPermissions': [
+            {'IpProtocol': 'tcp', 'FromPort': 8501, 'ToPort': 8501, 'IpRanges': [{'CidrIp': '0.0.0.0/0'}],
+             'Ipv6Ranges': [], 'PrefixListIds': [], 'UserIdGroupPairs': []}], 'IpPermissionsEgress': [
             {'IpProtocol': 'tcp', 'FromPort': 443, 'ToPort': 443, 'IpRanges': [{'CidrIp': '0.0.0.0/0'}],
              'Ipv6Ranges': [], 'PrefixListIds': [], 'UserIdGroupPairs': []}]},
     ])
+    resources = list(obj.find.side_effect)
+    desired = resources[-1]['IpPermissions']
+    if previous_ports is not None:
+        resources[-1]['IpPermissions'] = previous_ports
+    obj.find.side_effect = resources
     assert obj.network() == ('subnet-owned', 'sg-owned')
-    assert [c[0] for c in obj.ec2.mock_calls] == ['modify_vpc_attribute']
+    if previous_ports is None:
+        assert [c[0] for c in obj.ec2.mock_calls] == ['modify_vpc_attribute']
+    else:
+        obj.ec2.authorize_security_group_ingress.assert_called_once_with(
+            GroupId='sg-owned', IpPermissions=[{k: v for k, v in desired[0].items() if v != []}])
+        if previous_ports:
+            obj.ec2.revoke_security_group_ingress.assert_called_once_with(
+                GroupId='sg-owned', IpPermissions=previous_ports)
+        else:
+            obj.ec2.revoke_security_group_ingress.assert_not_called()
+    obj.ec2.create_security_group.assert_not_called()
 
 
 def test_ineligible_instance_fails_before_network_mutations():
@@ -167,8 +186,8 @@ def test_ineligible_instance_fails_before_network_mutations():
     obj.args.instance_type = 't3.micro'
     obj.ec2 = Mock()
     obj.ec2.describe_instance_types.return_value = {'InstanceTypes': [
-        {'FreeTierEligible': False, 'ProcessorInfo': {'SupportedArchitectures': ['x86_64']}}]}
-    with pytest.raises(ValueError, match='FreeTierEligible'):
+        {'FreeTierEligible': False, 'ProcessorInfo': {'SupportedArchitectures': ['arm64']}}]}
+    with pytest.raises(ValueError, match='x86_64'):
         obj.up()
     obj.session.client.assert_not_called()
     obj.ec2.run_instances.assert_not_called()
@@ -184,8 +203,9 @@ def test_stopped_instance_is_not_duplicated_by_up():
     obj.role = Mock(return_value='profile-owned')
     obj.network = Mock(return_value=('subnet-owned', 'sg-owned'))
     obj.ec2 = Mock()
-    with patch('aws_skeleton.initialize_bucket'):
+    with patch('aws_skeleton.initialize_bucket') as initialize:
         assert obj.up()['state'] == 'stopped'
+        initialize.assert_called_once_with(obj.session, BUCKET, create=True)
     obj.ec2.run_instances.assert_not_called()
     obj.ec2.start_instances.assert_not_called()
 
@@ -207,3 +227,57 @@ def test_ec2_botocore_supports_required_free_tier_fields():
     for operation, container in [('DescribeInstanceTypes', 'InstanceTypes'), ('DescribeImages', 'Images')]:
         shape = ec2.meta.service_model.operation_model(operation).output_shape.members[container].member
         assert 'FreeTierEligible' in shape.members
+
+
+@pytest.mark.parametrize('region', ['eu-west-3', 'us-east-1'])
+def test_missing_bucket_created_privately_in_requested_region(region):
+    s3, sts = client('s3'), client('sts')
+    session = SimpleNamespace(region_name=region, client=lambda name: {'s3': s3, 'sts': sts}[name])
+    expected = {'Bucket': BUCKET, 'ExpectedBucketOwner': ACCOUNT}
+    with Stubber(sts) as identity, Stubber(s3) as stub:
+        identity.add_response('get_caller_identity', {'Account': ACCOUNT}, {})
+        stub.add_client_error('head_bucket', service_error_code='404', http_status_code=404,
+                              expected_params=expected)
+        create = {'Bucket': BUCKET}
+        if region != 'us-east-1':
+            create['CreateBucketConfiguration'] = {'LocationConstraint': region}
+        stub.add_response('create_bucket', {}, create)
+        stub.add_response('get_bucket_location', {'LocationConstraint': region} if region != 'us-east-1' else {}, expected)
+        stub.add_response('put_public_access_block', {}, {**expected, 'PublicAccessBlockConfiguration': {
+            'BlockPublicAcls': True, 'IgnorePublicAcls': True, 'BlockPublicPolicy': True, 'RestrictPublicBuckets': True}})
+        stub.add_response('get_bucket_encryption', {'ServerSideEncryptionConfiguration': {'Rules': [
+            {'ApplyServerSideEncryptionByDefault': {'SSEAlgorithm': 'AES256'}}]}}, expected)
+        for prefix in PREFIXES:
+            stub.add_client_error('head_object', service_error_code='404', http_status_code=404,
+                                  expected_params={**expected, 'Key': prefix})
+            stub.add_response('put_object', {}, {**expected, 'Key': prefix, 'Body': b''})
+        assert initialize_bucket(session, BUCKET, create=True) == BUCKET
+        stub.assert_no_pending_responses()
+        identity.assert_no_pending_responses()
+
+
+@pytest.mark.parametrize('region', ['eu-west-3', 'us-east-1'])
+def test_bucket_creation_permission_is_scoped_to_infra_bucket_and_region(region):
+    docs = policies(ACCOUNT, region, 'aifs-project', BUCKET,
+                    'repo:bessonm/air-quality-prediction:environment:aws-skeleton')
+    statements = docs['infra-policy']['Statement']
+    create = next(s for s in statements if 's3:CreateBucket' in s['Action'])
+    assert create['Resource'] == f'arn:aws:s3:::{BUCKET}'
+    assert create['Condition'] == ({'Null': {'s3:LocationConstraint': 'true'}} if region == 'us-east-1'
+                                   else {'StringEquals': {'s3:LocationConstraint': region}})
+    ingress = next(s for s in statements if 'ec2:AuthorizeSecurityGroupIngress' in s['Action'])
+    assert ingress['Condition']['StringEquals']['ec2:ResourceTag/Project'] == 'aifs-project'
+    for key in ['instance-boundary', 'deploy-policy']:
+        assert all('s3:CreateBucket' not in s['Action'] for s in docs[key]['Statement'])
+    assert all(not a.startswith('s3:Delete') for s in statements for a in s['Action'])
+
+
+@pytest.mark.parametrize('state, ip, url', [
+    ('running', '203.0.113.10', 'http://203.0.113.10:8501'),
+    ('running', None, None), ('stopped', '203.0.113.10', None),
+])
+def test_status_exposes_current_public_url_only_when_running(state, ip, url):
+    obj = skeleton()
+    obj.instance = Mock(return_value={'InstanceId': 'i-owned', 'InstanceType': 't3.micro',
+                                     'State': {'Name': state}, 'PublicIpAddress': ip})
+    assert obj.status()['streamlit_url'] == url

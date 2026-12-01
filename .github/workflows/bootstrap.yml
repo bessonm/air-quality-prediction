@@ -1,0 +1,108 @@
+name: End-to-end AWS trial
+on:
+  # Works before this workflow exists on main. AWS steps require repository opt-in.
+  push:
+    branches: [feat/dockerization]
+  workflow_dispatch:
+    inputs:
+      acknowledge_costs:
+        description: 'Authorize AWS provisioning and this complete trial'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: aifs-aws-skeleton
+  cancel-in-progress: false
+jobs:
+  images:
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/ci.yml
+  trial:
+    needs: images
+    if: >-
+      (github.event_name == 'push' && vars.AWS_E2E_ENABLED == 'true') ||
+      (github.event_name == 'workflow_dispatch' && inputs.acknowledge_costs)
+    environment: aws-skeleton
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_DEFAULT_REGION: ${{ vars.AWS_REGION || 'eu-west-3' }}
+      AIR_QUALITY_BUCKET: ${{ vars.AIR_QUALITY_BUCKET }}
+      PROJECT: ${{ vars.AWS_PROJECT || 'aifs-project' }}
+      INSTANCE_TYPE: ${{ vars.AWS_INSTANCE_TYPE || 't3.small' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install uv==0.13.10
+      - name: Check bootstrap configuration
+        env:
+          INFRA_ROLE: ${{ vars.AWS_INFRA_ROLE_ARN }}
+          PIPELINE_ROLE: ${{ vars.AWS_PIPELINE_ROLE_ARN }}
+          DEPLOY_ROLE: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+        run: |
+          test -n "$AIR_QUALITY_BUCKET"
+          test -n "$INFRA_ROLE" && test -n "$PIPELINE_ROLE" && test -n "$DEPLOY_ROLE"
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_INFRA_ROLE_ARN }}
+          aws-region: ${{ env.AWS_DEFAULT_REGION }}
+      - name: Provision AWS and start the instance
+        run: |
+          uv run --locked --only-group ops python scripts/aws_skeleton.py up \
+            --project "$PROJECT" --region "$AWS_DEFAULT_REGION" --bucket "$AIR_QUALITY_BUCKET" \
+            --instance-type "$INSTANCE_TYPE" --apply --acknowledge-costs
+          uv run --locked --only-group ops python scripts/aws_skeleton.py start \
+            --project "$PROJECT" --region "$AWS_DEFAULT_REGION" --bucket "$AIR_QUALITY_BUCKET" \
+            --apply --acknowledge-costs
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_PIPELINE_ROLE_ARN }}
+          aws-region: ${{ env.AWS_DEFAULT_REGION }}
+          role-duration-seconds: 10800
+          unset-current-credentials: true
+      - name: Bootstrap history and collect current data
+        env:
+          IMAGE: ${{ needs.images.outputs.etl_image }}
+          OPERATION: data
+          DATA_MODE: bootstrap
+        run: bash scripts/run_ci_pipeline.sh
+      - name: Train and version NO2 and PM25
+        id: train
+        env:
+          IMAGE: ${{ needs.images.outputs.streamlit_image }}
+          OPERATION: train
+        run: bash scripts/run_ci_pipeline.sh
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_DEFAULT_REGION }}
+          unset-current-credentials: true
+      - name: Deploy immutable model release
+        env:
+          IMAGE: ${{ needs.images.outputs.streamlit_image }}
+          RELEASE_ID: ${{ steps.train.outputs.release }}
+        run: |
+          uv run --locked --only-group ops python scripts/aws_skeleton.py deploy \
+            --project "$PROJECT" --region "$AWS_DEFAULT_REGION" --bucket "$AIR_QUALITY_BUCKET" \
+            --repository "${GITHUB_REPOSITORY,,}" --image "$IMAGE" --release "$RELEASE_ID" \
+            --apply --acknowledge-costs
+      - name: Check public HTTP endpoint and report URL
+        run: |
+          uv run --locked --only-group ops python scripts/aws_skeleton.py status \
+            --project "$PROJECT" --bucket "$AIR_QUALITY_BUCKET" > /tmp/airroute-status.json
+          url=$(python -c 'import json; print(json.load(open("/tmp/airroute-status.json"))["streamlit_url"])')
+          curl --fail --retry 6 --retry-all-errors --max-time 15 "$url/_stcore/health"
+          printf 'Dashboard: %s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Resource lifecycle reminder
+        if: always()
+        run: echo 'EC2 is retained for browser testing, including after failure. Run infra stop/destroy after the trial; S3 is preserved.' >> "$GITHUB_STEP_SUMMARY"

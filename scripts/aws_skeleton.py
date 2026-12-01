@@ -1,4 +1,4 @@
-"""One EC2 + existing S3, managed with boto3. No AWS calls for plan or --help."""
+"""One EC2 + private S3, managed with boto3. No AWS calls for plan or --help."""
 import argparse
 import hashlib
 import ipaddress
@@ -165,14 +165,20 @@ class Skeleton:
         group = self.find('describe_security_groups', 'SecurityGroups')
         if not group:
             result = self.ec2.create_security_group(VpcId=vpc_id, GroupName=self.name,
-                Description='AirRoute: no ingress; HTTPS egress for SSM, GHCR and APIs',
+                Description='AirRoute: public Streamlit on TCP 8501; HTTPS egress',
                 TagSpecifications=self.tag_spec('security-group'))
             group = self.ec2.describe_security_groups(GroupIds=[result['GroupId']])['SecurityGroups'][0]
         if group['VpcId'] != vpc_id:
             raise RuntimeError('Project security group belongs to another VPC')
         group_id = group['GroupId']
-        if group.get('IpPermissions'):
-            self.ec2.revoke_security_group_ingress(GroupId=group_id, IpPermissions=group['IpPermissions'])
+        ingress = [{'IpProtocol': 'tcp', 'FromPort': 8501, 'ToPort': 8501,
+                    'IpRanges': [{'CidrIp': '0.0.0.0/0'}]}]
+        actual_ingress = [{k: v for k, v in rule.items() if v != []}
+                          for rule in group.get('IpPermissions', [])]
+        if actual_ingress != ingress:
+            if group.get('IpPermissions'):
+                self.ec2.revoke_security_group_ingress(GroupId=group_id, IpPermissions=group['IpPermissions'])
+            self.ec2.authorize_security_group_ingress(GroupId=group_id, IpPermissions=ingress)
         desired = [{'IpProtocol': 'tcp', 'FromPort': 443, 'ToPort': 443, 'IpRanges': [{'CidrIp': '0.0.0.0/0'}]}]
         actual = [{k: v for k, v in rule.items() if v != []} for rule in group.get('IpPermissionsEgress', [])]
         if actual != desired:
@@ -183,12 +189,12 @@ class Skeleton:
 
     def eligible_image(self):
         info = self.ec2.describe_instance_types(InstanceTypes=[self.args.instance_type])['InstanceTypes'][0]
-        if not info.get('FreeTierEligible') or 'x86_64' not in info['ProcessorInfo']['SupportedArchitectures']:
-            raise ValueError('Choose an x86_64 instance marked FreeTierEligible; this flag does NOT guarantee zero charges')
+        if 'x86_64' not in info['ProcessorInfo']['SupportedArchitectures']:
+            raise ValueError('Choose an x86_64 instance; review costs before provisioning')
         image = self.ssm.get_parameter(Name='/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64')['Parameter']['Value']
         images = self.ec2.describe_images(ImageIds=[image], Owners=['amazon'])['Images']
-        if len(images) != 1 or not images[0].get('FreeTierEligible'):
-            raise ValueError('Selected AMI is not marked FreeTierEligible; review manually before proceeding')
+        if len(images) != 1:
+            raise ValueError('Expected one Amazon Linux AMI')
         return images[0]
 
     def up(self):
@@ -197,7 +203,7 @@ class Skeleton:
         existing = self.instance()
         if existing and existing['InstanceType'] != self.args.instance_type:
             raise ValueError('Existing instance type differs: no implicit resize or replacement')
-        initialize_bucket(self.session, self.args.bucket)  # Existing bucket only.
+        initialize_bucket(self.session, self.args.bucket, create=True)
         profile = self.role()
         subnet, group = self.network()
         if existing:
@@ -238,6 +244,9 @@ class Skeleton:
         if instance:
             result.update(instance_id=instance['InstanceId'], state=instance['State']['Name'],
                           instance_type=instance['InstanceType'])
+            public_ip = instance.get('PublicIpAddress') if instance['State']['Name'] == 'running' else None
+            result.update(public_ip=public_ip,
+                          streamlit_url=f'http://{public_ip}:8501' if public_ip else None)
         else:
             result['state'] = 'absent'
         print(json.dumps(result, indent=2))
@@ -378,7 +387,8 @@ class Skeleton:
         self.wait_ssm(instance['InstanceId'])
         env = {'ACTION': args.command, 'IMAGE': args.image, 'BUCKET': args.bucket,
                'REGION': args.region, 'PARAMETER': args.parameter,
-               'SKIP_INGESTION': '1' if args.skip_ingestion else '0'}
+               'SKIP_INGESTION': '1' if args.skip_ingestion else '0',
+               'RELEASE_ID': args.release or ''}
         body = '\n'.join(f'export {k}={shlex.quote(v)}' for k, v in env.items())
         body += '\n' + (ROOT / 'deploy_remote.sh').read_text()
         self.run_command(instance['InstanceId'], body, timeout=7200 if args.command == 'etl' else 900)
@@ -390,12 +400,13 @@ def parse_args(argv=None):
     parser.add_argument('--project', default='aifs-project')
     parser.add_argument('--region', default=os.getenv('AWS_DEFAULT_REGION', 'eu-west-3'))
     parser.add_argument('--bucket', default=os.getenv('AIR_QUALITY_BUCKET'), required=not os.getenv('AIR_QUALITY_BUCKET'))
-    parser.add_argument('--instance-type', default='t3.micro')
-    parser.add_argument('--disk-gib', type=int, default=8, choices=range(8, 31))
+    parser.add_argument('--instance-type', default='t3.small')
+    parser.add_argument('--disk-gib', type=int, default=20, choices=range(8, 31))
     parser.add_argument('--vpc-cidr', default='10.42.0.0/16')
     parser.add_argument('--subnet-cidr', default='10.42.1.0/24')
     parser.add_argument('--repository', default='bessonm/air-quality-prediction')
     parser.add_argument('--image')
+    parser.add_argument('--release', help='Immutable model release ID produced by training')
     parser.add_argument('--parameter', help='Existing SSM SecureString for Geodair; default /<project>/geodair-api-key')
     parser.add_argument('--skip-ingestion', action='store_true')
     parser.add_argument('--apply', action='store_true')
@@ -416,6 +427,8 @@ def parse_args(argv=None):
     subnet = ipaddress.ip_network(args.subnet_cidr)
     if vpc.version != 4 or subnet.version != 4 or not subnet.subnet_of(vpc) or not 16 <= vpc.prefixlen <= subnet.prefixlen <= 28:
         parser.error('provide an IPv4 VPC /16 to /28 and a contained subnet')
+    if args.command == 'deploy' and not re.fullmatch(r'[a-f0-9]{32}', args.release or ''):
+        parser.error('deploy requires --release with the 32-character ID produced by training')
     if args.command in ('deploy', 'etl'):
         validate_image(args.image, 'streamlit' if args.command == 'deploy' else 'etl', args.repository)
     return args
@@ -425,10 +438,11 @@ def main(argv=None):
     args = parse_args(argv)
     if args.command == 'plan' or (args.command != 'status' and not args.apply):
         print(json.dumps({'mode': 'PLAN ONLY; no AWS calls', 'operation': args.command,
-            'project': args.project, 'region': args.region, 'existing_bucket': args.bucket,
+            'project': args.project, 'region': args.region, 'bucket': args.bucket,
+            'bucket_initialization': 'up creates the bucket if absent; existing data is preserved',
             'instance_type': args.instance_type, 'disk_gib': args.disk_gib,
             'vpc_cidr': args.vpc_cidr, 'subnet_cidr': args.subnet_cidr,
-            'ingress': 'none; access via SSM port forwarding',
+            'ingress': 'TCP 8501 from 0.0.0.0/0; public Streamlit over HTTP',
             'costs': 'EC2, EBS, public IPv4, S3 requests/storage/transfers may be billed. FreeTierEligible is not a guarantee.'}, indent=2))
         return
     if args.command in ('up', 'start', 'deploy', 'etl') and not args.acknowledge_costs:

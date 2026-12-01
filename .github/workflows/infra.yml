@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'Operation (plan makes no AWS calls; destroy preserves S3)'
+        description: 'Operation (up creates S3 if absent; plan is offline; destroy preserves S3)'
         type: choice
         options: [plan, status, up, start, stop, destroy]
         default: plan
@@ -26,7 +26,7 @@ jobs:
       AWS_DEFAULT_REGION: ${{ vars.AWS_REGION || 'eu-west-3' }}
       AIR_QUALITY_BUCKET: ${{ vars.AIR_QUALITY_BUCKET }}
       PROJECT: ${{ vars.AWS_PROJECT || 'aifs-project' }}
-      INSTANCE_TYPE: ${{ vars.AWS_INSTANCE_TYPE || 't3.micro' }}
+      INSTANCE_TYPE: ${{ vars.AWS_INSTANCE_TYPE || 't3.small' }}
       ACKNOWLEDGE_COSTS: ${{ inputs.acknowledge_costs }}
     steps:
       - uses: actions/checkout@v7

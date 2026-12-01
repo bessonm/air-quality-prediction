@@ -2,20 +2,21 @@
 from pathlib import Path
 import boto3
 import hashlib
+import os
+import argparse
 from botocore.exceptions import ClientError
 
-REGION = "eu-west-3"
-ROOT = Path(__file__).resolve().parents[1]
-
-session = boto3.Session(region_name=REGION)
-s3 = session.client("s3")
-
-account_id = session.client("sts").get_caller_identity()["Account"]
-BUCKET_NAME = f"jedha-air-quality-{account_id}"
+parser = argparse.ArgumentParser(description='Bootstrap raw S3 history from Git LFS checkout')
+parser.add_argument('--data-dir', type=Path, default=Path(__file__).resolve().parents[1] / 'data')
+args = parser.parse_args()
+REGION = os.getenv('AWS_DEFAULT_REGION', 'eu-west-3')
+BUCKET_NAME = os.environ['AIR_QUALITY_BUCKET']
+s3 = boto3.client('s3', region_name=REGION)
+ROOT = args.data_dir.parent
 
 sources = {
-    "geodair": ROOT / "data" / "raw" / "geodair",
-    "meteofrance": ROOT / "data" / "raw" / "meteofrance",
+    "geodair": args.data_dir / "raw" / "geodair",
+    "meteofrance": args.data_dir / "raw" / "meteofrance",
 }
 
 uploaded = 0

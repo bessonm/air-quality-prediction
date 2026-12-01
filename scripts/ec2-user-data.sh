@@ -4,5 +4,5 @@ set -euo pipefail
 dnf install -y docker awscli-2
 systemctl enable --now docker
 systemctl enable --now amazon-ssm-agent
-# A bounded Docker log, with no public application or SSH ports opened.
+# Runtime state; the security group exposes only the Streamlit application port.
 install -d -m 0700 /var/lib/aifs

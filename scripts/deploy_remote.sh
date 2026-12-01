@@ -18,10 +18,41 @@ if [[ "$ACTION" == deploy ]]; then
         echo 'Previous rollback container exists; inspect/recover it before another deployment.'
         exit 1
     fi
-    if ! docker network inspect aifs-web >/dev/null 2>&1; then
-        docker network create --internal aifs-web >/dev/null
+    # A separate bridge allows migration from the old internal aifs-web network.
+    if ! docker network inspect aifs-public >/dev/null 2>&1; then
+        docker network create --opt com.docker.network.bridge.name=aifs-public0 aifs-public >/dev/null
     fi
-    [[ $(docker network inspect --format '{{.Internal}}' aifs-web) == true ]] || exit 1
+    [[ $(docker network inspect --format '{{.Internal}}' aifs-public) == false ]] || exit 1
+    [[ $(docker network inspect --format '{{index .Options "com.docker.network.bridge.name"}}' aifs-public) == aifs-public0 ]] || exit 1
+    # Permit browser responses, but block connections initiated by Streamlit,
+    # including IMDS credentials. Restore the rule after Docker restarts.
+    cat > /etc/systemd/system/aifs-web-firewall.service <<'UNIT'
+[Unit]
+Description=AirRoute dashboard egress isolation
+After=docker.service
+Requires=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'iptables -C DOCKER-USER -i aifs-public0 -m conntrack ! --ctstate ESTABLISHED,RELATED -j DROP 2>/dev/null || iptables -I DOCKER-USER 1 -i aifs-public0 -m conntrack ! --ctstate ESTABLISHED,RELATED -j DROP'
+
+[Install]
+WantedBy=docker.service
+UNIT
+    systemctl daemon-reload
+    systemctl enable aifs-web-firewall.service >/dev/null
+    systemctl restart aifs-web-firewall.service
+    [[ "$RELEASE_ID" =~ ^[a-f0-9]{32}$ ]] || { echo 'Invalid model release ID'; exit 1; }
+    # Download to a unique path: a failed preparation never changes the active release.
+    release_dir=$(mktemp -d /var/lib/aifs/release.XXXXXX)
+    chown 10001:10001 "$release_dir"
+    docker run --rm --name aifs-prepare "${common[@]}" \
+        --memory=768m --memory-swap=768m --entrypoint python \
+        -v "$release_dir:/models" -e AWS_DEFAULT_REGION="$REGION" \
+        -e AIR_QUALITY_BUCKET="$BUCKET" "$IMAGE" scripts/prepare_release.py \
+        --release "$RELEASE_ID" --image "$IMAGE" --output /models
     previous=0
     rollback() {
         code=$?
@@ -42,8 +73,9 @@ if [[ "$ACTION" == deploy ]]; then
     fi
     trap rollback EXIT
     docker run -d --name aifs-streamlit --restart unless-stopped \
-        "${common[@]}" --network aifs-web --memory=384m --memory-swap=384m \
-        -p 127.0.0.1:8501:8501 "$IMAGE" >/dev/null
+        "${common[@]}" --network aifs-public --memory=768m --memory-swap=768m \
+        -v "$release_dir:/models:ro" -e AWS_EC2_METADATA_DISABLED=true \
+        -p 0.0.0.0:8501:8501 "$IMAGE" >/dev/null
     healthy=0
     for _ in $(seq 1 36); do
         state=$(docker inspect --format '{{.State.Health.Status}}' aifs-streamlit)
@@ -54,7 +86,7 @@ if [[ "$ACTION" == deploy ]]; then
     if (( ! healthy )); then echo 'Streamlit health check failed; rolling back'; exit 1; fi
     if (( previous )); then docker rm aifs-streamlit-previous >/dev/null; fi
     trap - EXIT
-    echo 'Streamlit ready on instance loopback port 8501. Use an SSM tunnel.'
+    echo 'Streamlit ready at http://<EC2-public-IP>:8501 (see infra status).'
 elif [[ "$ACTION" == etl ]]; then
     if docker inspect aifs-etl >/dev/null 2>&1; then
         echo 'An ETL container already exists; inspect it before retrying.'

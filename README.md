@@ -4,7 +4,7 @@ This project aims to evaluate if and how weather forecasts can help improve the 
 
 | Dossier | Responsabilité |
 |--------|--------|
-| `app/` | Application Streamlit pour présenter les résultats |
+| `dashboard/` | Application Streamlit avec inférence Prophet + XGBoost |
 | `data/` | Données extraites |
 | `docs/` | Documentation technique du projet|
 | `notebooks/` | Explorer, expérimenter, comprendre et valider des hypothèses |
@@ -24,12 +24,15 @@ La documentation est accessible à l'adresse : [bessonm.github.io/air-quality-pr
 Les images ETL et Streamlit utilisent des groupes uv indépendants. Démarrage local :
 
 ```bash
-git lfs pull --include='artifacts/cnn_lstm/forecast/*.csv'
 docker compose --profile etl build
 docker compose up --wait streamlit
 ```
 
-Ouvrir <http://localhost:8501>. L'ETL se lance séparément et nécessite un accès S3.
+Ouvrir <http://localhost:8501>. Sans release, l’interface indique comment initialiser
+les modèles. Le workflow `bootstrap.yml` construit et publie les images, initialise
+S3, exécute l’ETL, versionne les modèles NO₂/PM2.5 dans MLflow et déploie leur
+inférence. Il peut être testé sur `feat/dockerization` avant le merge, avec activation
+explicite du job AWS.
 Les procédures, les limites de budget et l'initialisation OIDC sont décrites dans
 [le guide de déploiement](docs/deployment.md). Le provisionnement utilise Boto3,
-une seule EC2 et le bucket existant. Aucun déploiement AWS automatique sur les PR.
+une seule EC2 et un bucket créé automatiquement si absent. Aucun déploiement AWS automatique sur les PR.

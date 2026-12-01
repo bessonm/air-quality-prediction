@@ -19,7 +19,7 @@ def document(statements):
     return {'Version': '2012-10-17', 'Statement': statements}
 
 
-def policies(account, region, project, bucket, subject, instance_type='t3.micro', parameter=None):
+def policies(account, region, project, bucket, subject, instance_type='t3.small', parameter=None):
     name = f'{project}-{region}'
     ec2 = f'arn:aws:ec2:{region}:{account}'
     iam = f'arn:aws:iam::{account}'
@@ -52,6 +52,9 @@ def policies(account, region, project, bucket, subject, instance_type='t3.micro'
     bootstrap = [
         statement(['ec2:Describe*'], '*', {'StringEquals': {'aws:RequestedRegion': region}}),
         statement(['ssm:GetParameter'], f'{ssm}::parameter/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64'),
+        statement(['s3:CreateBucket'], f'arn:aws:s3:::{bucket}',
+                  {'Null': {'s3:LocationConstraint': 'true'}} if region == 'us-east-1' else
+                  {'StringEquals': {'s3:LocationConstraint': region}}),
         statement(['s3:ListBucket', 's3:GetBucketLocation', 's3:GetEncryptionConfiguration',
                    's3:PutEncryptionConfiguration', 's3:PutBucketPublicAccessBlock'], f'arn:aws:s3:::{bucket}'),
         statement(['s3:GetObject', 's3:PutObject'], [f'arn:aws:s3:::{bucket}/{p}' for p in PREFIXES]),
@@ -88,7 +91,7 @@ def policies(account, region, project, bucket, subject, instance_type='t3.micro'
         statement(['ec2:RunInstances'], f'arn:aws:ec2:{region}::image/ami-*', {'StringEquals': {'ec2:Owner': 'amazon'}}),
         statement(['ec2:ModifyVpcAttribute', 'ec2:AttachInternetGateway', 'ec2:DetachInternetGateway',
                    'ec2:CreateRoute', 'ec2:AssociateRouteTable', 'ec2:DisassociateRouteTable',
-                   'ec2:AuthorizeSecurityGroupEgress', 'ec2:RevokeSecurityGroupEgress', 'ec2:RevokeSecurityGroupIngress',
+                   'ec2:AuthorizeSecurityGroupEgress', 'ec2:RevokeSecurityGroupEgress', 'ec2:AuthorizeSecurityGroupIngress', 'ec2:RevokeSecurityGroupIngress',
                    'ec2:DeleteVpc', 'ec2:DeleteSubnet', 'ec2:DeleteInternetGateway', 'ec2:DeleteRouteTable',
                    'ec2:DeleteSecurityGroup', 'ec2:TerminateInstances', 'ec2:StopInstances', 'ec2:StartInstances'],
                   [f'{ec2}:{r}/*' for r in list(created.values()) + ['instance']], {'StringEquals': resource_tags}),
@@ -111,7 +114,8 @@ def policies(account, region, project, bucket, subject, instance_type='t3.micro'
     ]
     return {'trust': trust, 'instance-boundary': document(runtime),
             'infra-policy': document(bootstrap + operational), 'deploy-policy': document(operational),
-            'viewer-policy': document(access)}
+            'viewer-policy': document(access),
+            'pipeline-policy': instance_policy(bucket, region, account, parameter or f'/{project}/geodair-api-key')}
 
 
 def main():
@@ -120,7 +124,7 @@ def main():
     parser.add_argument('--bucket', required=True)
     parser.add_argument('--region', default='eu-west-3')
     parser.add_argument('--project', default='aifs-project')
-    parser.add_argument('--instance-type', default='t3.micro')
+    parser.add_argument('--instance-type', default='t3.small')
     parser.add_argument('--parameter', help='Custom Geodair SecureString path, matching aws_skeleton.py --parameter')
     parser.add_argument('--subject', required=True, help='Exact OIDC sub for the aws-skeleton GitHub environment; no wildcard')
     parser.add_argument('--output', type=Path, default=Path('/tmp/aifs-iam'))

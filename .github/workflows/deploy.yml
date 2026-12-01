@@ -6,6 +6,10 @@ on:
         description: 'Reviewed public GHCR image with immutable @sha256 digest'
         type: string
         required: true
+      release:
+        description: 'Immutable model release ID from training'
+        type: string
+        required: true
       acknowledge_costs:
         description: 'Account eligibility, remaining credit and possible charges reviewed; authorize this run'
         type: boolean
@@ -25,7 +29,7 @@ jobs:
       AWS_DEFAULT_REGION: ${{ vars.AWS_REGION || 'eu-west-3' }}
       AIR_QUALITY_BUCKET: ${{ vars.AIR_QUALITY_BUCKET }}
       PROJECT: ${{ vars.AWS_PROJECT || 'aifs-project' }}
-      INSTANCE_TYPE: ${{ vars.AWS_INSTANCE_TYPE || 't3.micro' }}
+      INSTANCE_TYPE: ${{ vars.AWS_INSTANCE_TYPE || 't3.small' }}
       ACKNOWLEDGE_COSTS: ${{ inputs.acknowledge_costs }}
     steps:
       - uses: actions/checkout@v7
@@ -52,8 +56,9 @@ jobs:
       - name: Run through Systems Manager
         env:
           IMAGE: ${{ inputs.image }}
+          RELEASE_ID: ${{ inputs.release }}
         run: |
           args=(deploy --project "$PROJECT" --region "$AWS_DEFAULT_REGION"
                 --bucket "$AIR_QUALITY_BUCKET" --repository "${GITHUB_REPOSITORY,,}"
-                --image "$IMAGE" --apply --acknowledge-costs)
+                --image "$IMAGE" --release "$RELEASE_ID" --apply --acknowledge-costs)
           uv run --locked --only-group ops python scripts/aws_skeleton.py "${args[@]}"
