@@ -26,7 +26,12 @@ parser.add_argument(
 )
 
 parser.add_argument("--no2-only", action="store_true", help="Geod'air NO₂ -> dataset S3 du MVP, sans météo ni entraînement")
+parser.add_argument("--daily", action="store_true", help="NO₂ incrémental puis prévisions Open-Meteo, sans historique météo")
 args = parser.parse_args()
+if args.daily:
+    args.no2_only = True
+    if args.skip_ingestion:
+        parser.error("--daily exige l'ingestion ; initialiser avec --no2-only --skip-ingestion")
 
 from air_quality_prediction.storage import write_json, BUCKET_NAME, REGION
 
@@ -46,6 +51,8 @@ if args.no2_only:
         STEPS = STEPS[1:]
 elif args.skip_ingestion:
     STEPS = STEPS[3:]
+if args.daily:
+    STEPS.append(("Open-Meteo ingestion", "ingest_openmeteo.py"))
 
 started_at = datetime.now(timezone.utc)
 
@@ -121,7 +128,8 @@ def run_step(name, script):
                 sys.executable,
                 "-u",
                 str(ROOT / "scripts" / script),
-                *(["--no2-only"] if args.no2_only else []),
+                *(["--no2-only"] if args.no2_only and script != "ingest_openmeteo.py" else []),
+                *(["--incremental"] if args.daily and script == "transform_pollution.py" else []),
             ],
             cwd=str(ROOT),
             stdout=subprocess.PIPE,

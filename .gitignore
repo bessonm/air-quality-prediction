@@ -237,4 +237,7 @@ __marimo__/
 
 # Modèles et évaluations du MVP local (régénérables)
 /artifacts/prophet_no2/
+/artifacts/prophet_mlflow/
+/mlruns/
+/deploy/models.json
 /aifs

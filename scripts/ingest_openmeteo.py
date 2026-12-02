@@ -62,6 +62,14 @@ response.raise_for_status()
 
 payload = response.json()
 
+expected_units = {"temperature_2m": "°C", "relative_humidity_2m": "%",
+                  "wind_speed_10m": "m/s", "precipitation": "mm", "pressure_msl": "hPa"}
+if payload.get("utc_offset_seconds") != 0:
+    raise ValueError("Open-Meteo doit fournir des journées UTC")
+for variable, unit in expected_units.items():
+    if payload.get("hourly_units", {}).get(variable) != unit:
+        raise ValueError(f"Unité Open-Meteo incompatible : {variable}, attendu {unit}")
+
 retrieved_at = datetime.now(timezone.utc)
 
 run_id = retrieved_at.strftime(

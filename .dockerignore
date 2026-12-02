@@ -1,6 +1,7 @@
 *
 !Dockerfile
 !requirements-mvp.txt
+!requirements-mlflow.txt
 !requirements-dashboard.txt
 !src/
 !src/**
