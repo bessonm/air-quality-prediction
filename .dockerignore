@@ -1,0 +1,12 @@
+*
+!Dockerfile
+!requirements-mvp.txt
+!requirements-dashboard.txt
+!src/
+!src/**
+!scripts/
+!scripts/**
+!dashboard/
+!dashboard/prophet_app.py
+**/__pycache__/
+**/*.pyc

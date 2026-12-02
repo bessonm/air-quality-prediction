@@ -10,11 +10,6 @@ from datetime import datetime, timezone
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from air_quality_prediction.storage import (
-    write_json,
-    BUCKET_NAME,
-    REGION,
-)
 
 import boto3
 
@@ -30,7 +25,10 @@ parser.add_argument(
     help="Run transformations without downloading data",
 )
 
+parser.add_argument("--no2-only", action="store_true", help="Geod'air NO₂ -> dataset S3 du MVP, sans météo ni entraînement")
 args = parser.parse_args()
+
+from air_quality_prediction.storage import write_json, BUCKET_NAME, REGION
 
 STEPS = [
     ("Geodair ingestion", "ingest_geodair.py"),
@@ -42,7 +40,11 @@ STEPS = [
     ("Data quality validation", "validate_data.py"),
 ]
 
-if args.skip_ingestion:
+if args.no2_only:
+    STEPS = [("Geodair ingestion", "ingest_geodair.py"), ("Pollution transformation", "transform_pollution.py")]
+    if args.skip_ingestion:
+        STEPS = STEPS[1:]
+elif args.skip_ingestion:
     STEPS = STEPS[3:]
 
 started_at = datetime.now(timezone.utc)
@@ -119,6 +121,7 @@ def run_step(name, script):
                 sys.executable,
                 "-u",
                 str(ROOT / "scripts" / script),
+                *(["--no2-only"] if args.no2_only else []),
             ],
             cwd=str(ROOT),
             stdout=subprocess.PIPE,
@@ -270,7 +273,7 @@ try:
 
     write_json(
         report,
-        "metadata/pipeline_latest.json",
+        "metadata/pipeline_no2_latest.json" if args.no2_only else "metadata/pipeline_latest.json",
     )
 
     print("[OK] Pipeline logs and reports saved to S3")

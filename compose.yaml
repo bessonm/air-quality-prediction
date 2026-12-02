@@ -1,0 +1,45 @@
+x-aws: &aws
+  AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-eu-west-3}
+  AIR_QUALITY_BUCKET: ${AIR_QUALITY_BUCKET:?Renseigner AIR_QUALITY_BUCKET dans .env}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+  AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+services:
+  api:
+    build:
+      context: .
+      target: backend
+    image: air-quality-backend:local
+    environment: *aws
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=25)"]
+      interval: 60s
+      timeout: 30s
+      start_period: 60s
+      retries: 3
+  streamlit:
+    build:
+      context: .
+      target: dashboard
+    image: air-quality-dashboard:local
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+  etl:
+    build:
+      context: .
+      target: backend
+    image: air-quality-backend:local
+    profiles: [jobs]
+    environment:
+      <<: *aws
+      GEODAIR_API_KEY: ${GEODAIR_API_KEY:-}
+    command: ["python", "scripts/run_pipeline.py", "--no2-only"]

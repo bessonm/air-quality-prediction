@@ -1,13 +1,11 @@
 
-import boto3
-
-REGION = "eu-west-3"
-
-session = boto3.Session(region_name=REGION)
-s3 = session.client("s3")
-
-account_id = session.client("sts").get_caller_identity()["Account"]
-BUCKET_NAME = f"jedha-air-quality-{account_id}"
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from air_quality_prediction.storage import get_store, REGION
+store = get_store()
+s3 = store.client
+BUCKET_NAME = store.bucket
 
 # Create the S3 bucket
 existing_buckets = [
@@ -16,12 +14,8 @@ existing_buckets = [
 ]
 
 if BUCKET_NAME not in existing_buckets:
-    s3.create_bucket(
-        Bucket=BUCKET_NAME,
-        CreateBucketConfiguration={
-            "LocationConstraint": REGION
-        }
-    )
+    options = {} if REGION == "us-east-1" else {"CreateBucketConfiguration": {"LocationConstraint": REGION}}
+    s3.create_bucket(Bucket=BUCKET_NAME, **options)
     print("[OK] Bucket created")
 else:
     print("[OK] Bucket already exists")

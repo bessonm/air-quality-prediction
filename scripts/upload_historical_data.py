@@ -4,19 +4,20 @@ import boto3
 import hashlib
 from botocore.exceptions import ClientError
 
-REGION = "eu-west-3"
+import argparse
+import sys
 ROOT = Path(__file__).resolve().parents[1]
-
-session = boto3.Session(region_name=REGION)
-s3 = session.client("s3")
-
-account_id = session.client("sts").get_caller_identity()["Account"]
-BUCKET_NAME = f"jedha-air-quality-{account_id}"
-
-sources = {
-    "geodair": ROOT / "data" / "raw" / "geodair",
-    "meteofrance": ROOT / "data" / "raw" / "meteofrance",
-}
+sys.path.insert(0, str(ROOT / "src"))
+parser = argparse.ArgumentParser()
+parser.add_argument("--no2-only", action="store_true")
+args = parser.parse_args()
+from air_quality_prediction.storage import get_store
+store = get_store()
+s3 = store.client
+BUCKET_NAME = store.bucket
+sources = {"geodair": ROOT / "data/raw/geodair"}
+if not args.no2_only:
+    sources["meteofrance"] = ROOT / "data/raw/meteofrance"
 
 uploaded = 0
 skipped = 0
@@ -44,6 +45,7 @@ for source, directory in sources.items():
         p for p in directory.iterdir()
         if p.is_file()
         and p.name.lower().endswith((".csv", ".csv.gz"))
+        and (not args.no2_only or p.name.startswith("no2_"))
     ]
 
     if not files:
