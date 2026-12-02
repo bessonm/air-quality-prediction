@@ -8,7 +8,6 @@ not_in_nav = "/toolbox.md"
 nav = [
   { "Accueil" = "index.md" },
   { "Données" = "data.md" },
-  { "Décisions" = "decisions/index.md" },
   { "Architecture" = [
     { "Logique" = "arch/logic.md" },
     { "Physique" = "arch/physic.md" },

@@ -234,3 +234,7 @@ __marimo__/
 *.db-shm
 .env
 *.pem
+
+# Modèles et évaluations du MVP local (régénérables)
+/artifacts/prophet_no2/
+/aifs
