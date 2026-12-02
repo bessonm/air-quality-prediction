@@ -228,3 +228,9 @@ __marimo__/
 /artifacts/mlflow/*.db*
 
 /logs/
+
+*.db
+*.db-wal
+*.db-shm
+.env
+*.pem
