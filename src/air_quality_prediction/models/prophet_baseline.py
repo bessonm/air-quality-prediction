@@ -40,9 +40,12 @@ def fit_model(daily: pd.DataFrame) -> Prophet:
     return Prophet(daily_seasonality=False, uncertainty_samples=0).fit(daily)
 
 
-def predict_next_day(model: Prophet) -> dict:
+def predict_next_day(model: Prophet, last_observation: str | None = None) -> dict:
     """Prévoit le jour suivant la dernière observation, pas nécessairement demain."""
-    last_date = model.history["ds"].max()
+    train_end = model.history["ds"].max()
+    last_date = pd.Timestamp(last_observation) if last_observation else train_end
+    if last_date < train_end:
+        raise ValueError("Les données ne doivent pas précéder la fin de l'entraînement")
     target = last_date + pd.Timedelta(days=1)
     prediction = float(model.predict(pd.DataFrame({"ds": [target]}))["yhat"].iloc[0])
     if not np.isfinite(prediction):
@@ -50,6 +53,7 @@ def predict_next_day(model: Prophet) -> dict:
     return {
         "pollutant": "NO2",
         "unit": "µg/m³",
+        "training_end": train_end.date().isoformat(),
         "last_observation": last_date.date().isoformat(),
         "target_date": target.date().isoformat(),
         "prediction": prediction,

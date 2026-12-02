@@ -38,7 +38,14 @@ def transform(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     return daily, rejected, report
 
 
-def run(raw_paths: list[Path], root: Path, test_days: int) -> Path:
+def active_data_dir(root: Path) -> Path:
+    pointer = root / "data_latest.json"
+    if not pointer.exists():
+        pointer = root / "latest.json"  # Compatibilité avec le premier entraînement.
+    return root / json.loads(pointer.read_text())["run_dir"]
+
+
+def run(raw_paths: list[Path], root: Path, test_days: int = 7, *, train_model: bool = True) -> Path:
     # Plusieurs exports possibles, par ordre chronologique de révision.
     frames = []
     for rank, path in enumerate(raw_paths):
@@ -51,17 +58,33 @@ def run(raw_paths: list[Path], root: Path, test_days: int) -> Path:
     raw = raw.loc[raw["source_rank"].eq(latest)]
     version = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     run_dir = root / version
-    run_dir.mkdir(parents=True)
     daily, rejected, report = transform(raw)
+    if not train_model:
+        previous_dir = active_data_dir(root)
+        previous = pd.read_csv(previous_dir / "daily.csv", parse_dates=["date"])
+        if daily["date"].max() < previous["date"].max():
+            raise ValueError("La mise à jour ferait reculer la dernière observation")
+        try:
+            pd.testing.assert_frame_equal(daily.reset_index(drop=True), previous.reset_index(drop=True), check_dtype=False, check_exact=False, rtol=1e-12, atol=1e-12)
+        except AssertionError:
+            pass
+        else:
+            return previous_dir
+    run_dir.mkdir(parents=True)
     daily.to_csv(run_dir / "daily.csv", index=False)
     rejected.to_csv(run_dir / "rejected.csv", index=False)
     report.update({"sources": [str(p.resolve()) for p in raw_paths], "run_id": version})
     (run_dir / "etl.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    train(run_dir / "daily.csv", run_dir / "model", "concentration", test_days)
+    if train_model:
+        train(run_dir / "daily.csv", run_dir / "model", "concentration", test_days)
     # Le dernier modèle valide reste actif si transformation/entraînement échoue.
     pointer = root / f".latest-{version}.json"
     pointer.write_text(json.dumps({"run_dir": version}), encoding="utf-8")
-    pointer.replace(root / "latest.json")
+    pointer.replace(root / ("latest.json" if train_model else "data_latest.json"))
+    if train_model:
+        # Un bootstrap explicite publie également ses données.
+        pointer.write_text(json.dumps({"run_dir": version}), encoding="utf-8")
+        pointer.replace(root / "data_latest.json")
     return run_dir
 
 

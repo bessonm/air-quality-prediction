@@ -7,7 +7,7 @@ import streamlit as st
 
 st.set_page_config(page_title="Prévision NO₂ — Prophet", page_icon="🌍")
 st.title("Prévision NO₂ à Paris")
-st.caption("MVP · Prophet sans météo · Moyenne des stations retenues · J+1")
+st.caption("MVP · Prophet figé sans météo · Moyenne des stations retenues")
 API_URL = os.getenv("API_URL", "http://127.0.0.1:8000").rstrip("/")
 
 
@@ -24,7 +24,9 @@ except (requests.RequestException, ValueError):
     st.error("API indisponible. Démarrez FastAPI et vérifiez API_URL, puis rechargez cette page.")
     st.stop()
 
-st.caption(f"Version : {health['model_version']} · Dernière observation : {health['last_observation']}")
+st.caption(f"Modèle : {health['model_version']} · Entraîné jusqu’au {health['training_end']}")
+st.caption(f"Données : {health['data_version']} · Dernière observation : {health['last_observation']}")
+st.info("Le modèle reste figé : il prédit la date suivant la dernière observation. Les nouvelles concentrations actualisent le graphique, mais ne modifient pas la prévision pour une date donnée.")
 if health["data_age_days"] > 1:
     st.warning(f"Données anciennes ({health['data_age_days']} jours). La prévision concerne le lendemain de la dernière observation, pas demain.")
 
@@ -46,6 +48,6 @@ with st.expander("Évaluation et données"):
     evaluation = payload["metadata"]["evaluation"]
     st.write(f"Évaluation J+1 du {evaluation['start']} au {evaluation['end']} ({evaluation['days']} jours).")
     st.dataframe(pd.DataFrame(evaluation["scores"]).T.rename(columns={"mae": "MAE (µg/m³)", "rmse": "RMSE (µg/m³)"}))
-    st.caption("Une courte évaluation vérifie le fonctionnement ; elle ne prouve pas une performance générale. Prophet peut être moins bon que la persistance.")
+    st.caption("Évaluation initiale avec réentraînement quotidien, distincte du modèle figé servi ici. Ce court contrôle ne mesure pas sa qualité actuelle. Prophet peut être moins bon que la persistance.")
     st.write(f"ETL : {payload['etl']['daily_rows']} jours, {payload['etl']['rejected_rows']} lignes rejetées.")
     st.caption("Moyenne des stations par heure, puis moyenne quotidienne. Journées partiellement couvertes conservées ; aucune imputation.")

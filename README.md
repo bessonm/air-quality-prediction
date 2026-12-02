@@ -39,13 +39,20 @@ local : elle ne contacte ni Geod'air ni AWS. Elle crée dans
 `artifacts/prophet_no2/pipeline/` une version avec dataset, rejets, rapport ETL,
 modèle et évaluation. `latest.json` désigne la dernière version réussie.
 
-Pour traiter de nouveaux exports NO₂, passer les fichiers du plus ancien au plus
-récent ; le dernier remplace les mesures précédentes aux mêmes station/date :
+Actualisation quotidienne **sans réentraînement**, après ce premier entraînement :
 
 ```bash
-.venv/bin/python -m air_quality_prediction.pipeline_prophet --raw \
-  data/raw/geodair/no2_paris_a1_01_2015_11_2026.csv /chemin/nouveau_no2.csv
+# GEODAIR_API_KEY doit être renseignée dans .env (jamais commité).
+.venv/bin/python -m air_quality_prediction.update_prophet_data
 ```
+
+La commande reprend les sept derniers jours disponibles et rattrape jusqu'à
+aujourd'hui, par tranches de sept jours. Elle conserve les exports bruts, applique
+les corrections aux mêmes station/date et publie `data_latest.json` seulement
+après validation. `latest.json` continue à désigner le modèle figé. Si rien ne
+change, elle affiche `unchanged`. Si le téléchargement ou la validation échoue,
+la dernière version publiée reste utilisable. Ne pas relancer `pipeline_prophet`
+pour la mise à jour quotidienne : cette commande est l'entraînement initial.
 
 Dans un terminal, démarrer l'API :
 
@@ -63,7 +70,14 @@ Dans un autre terminal, démarrer la nouvelle interface :
 Ouvrir http://localhost:8501 et cliquer **Calculer la prévision J+1**.
 L'ancien `dashboard/app.py` reste indépendant. `API_URL` permet de changer
 l'adresse de l'API ; `PROPHET_PIPELINE_DIR` permet de changer son dossier de modèles.
-Redémarrer l'API après une nouvelle exécution du pipeline pour charger le nouveau modèle.
+L'API lit les nouvelles données à chaque requête : pas besoin de redémarrer après
+`update_prophet_data`. Le modèle, lui, reste chargé une seule fois au démarrage.
+
+**Prophet sans régresseurs utilise la date, pas les nouvelles concentrations.**
+L'ETL actualise l'historique et la date cible (dernière observation + un jour).
+Les nouvelles mesures ne changent pas la prédiction pour une date donnée.
+L'évaluation initiale avec réentraînement quotidien n'est pas une mesure de
+qualité du modèle figé après son déploiement.
 
 Vérifications manuelles :
 
@@ -74,6 +88,9 @@ curl -X POST http://127.0.0.1:8000/predict
 
 - `/health` retourne la version et la date de dernière observation ; documentation
   interactive sur http://127.0.0.1:8000/docs.
+- Avant/après l'actualisation, comparer `/health` : `model_version` et `training_end`
+  restent identiques ; `data_version` et `last_observation` peuvent changer.
+- Relancer l'actualisation : sans modification de la source, `unchanged`, aucun doublon.
 - Le bouton Streamlit affiche la même prévision que `/predict`, et l'API la journalise.
 - Arrêter l'API puis recharger Streamlit : un message d'indisponibilité doit apparaître.
 - L'historique fourni s'arrête au 23 novembre 2026 : la prévision vise le 24 novembre,
@@ -86,7 +103,7 @@ imputation. Les sept derniers jours servent à un contrôle walk-forward face à
 persistance, pas à une preuve de performance générale. Les données négatives ou invalides
 sont rejetées. Les prédictions Prophet restent brutes, sans écrêtage.
 
-Cette étape est locale et manuelle : récupération automatique de nouvelles données,
-planification, déploiement AWS et alertes restent à réaliser. Aucun MLflow/Airflow ajouté.
+La récupération est exécutable en une commande, mais son déclenchement reste manuel :
+planification quotidienne, déploiement AWS, surveillance qualité et alertes restent à réaliser. Aucun MLflow/Airflow ajouté.
 
 Tests : `PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v`.
