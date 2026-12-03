@@ -171,6 +171,10 @@ conda-meta/
 # mkdocs/Zensical documentation
 /site
 
+# Marp / Node.js (dist/ is already ignored above)
+node_modules/
+/slides/*.html
+
 # mypy
 .mypy_cache/
 .dmypy.json

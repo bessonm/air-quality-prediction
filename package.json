@@ -1,0 +1,14 @@
+{
+  "name": "air-quality-presentations",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "slides:dev": "marp --server slides",
+    "slides:build": "marp slides/index.md --output dist/slides/index.html && node -e \"require('node:fs').cpSync('slides/assets', 'dist/slides/assets', { recursive: true })\"",
+    "slides:publish": "npm run slides:build && node -e \"require('node:fs').cpSync('dist/slides', 'site/slides', { recursive: true })\"",
+    "site:build": "zensical build --clean --strict && npm run slides:publish"
+  },
+  "devDependencies": {
+    "@marp-team/marp-cli": "4.5.1"
+  }
+}

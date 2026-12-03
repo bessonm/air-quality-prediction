@@ -32,6 +32,3 @@ En production, les données météos utilisées pour l'inférence sont les prév
 Les données sont actualisées quotidiennement par un pipeline ETL automatisé à 8 heures. Les modèles sont versionnés dans MLflow et accessibles à travers une API FastAPI et une interface Streamlit déployées sur AWS.
 
 Les expérimentations sur les autres polluants et les autres architectures de modèles, notamment CNN-LSTM et XGBoost, sont pour l'instant encore en expérimentation dans des notebooks.
-
-
-

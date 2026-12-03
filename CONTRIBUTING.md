@@ -26,7 +26,75 @@ uv run --locked zensical build --strict
 
 # Presentation
 
-TODO
+- La présentation utilise [Marp](https://marp.app/).
+- Présentation publiée après déploiement : [Presentation Toolbox](https://bessonm.github.io/air-quality-prediction/slides/).
+
+## Pour lancer la présentation en local
+
+```bash
+npm ci
+npm run slides:dev
+```
+
+## Modifier et ajouter des diapositives
+
+- Modifier `slides/index.md`, le seul fichier converti par les commandes de build.
+- Séparer les diapositives par une ligne `---`, après le front matter YAML initial.
+- Placer les illustrations dans `slides/assets/` et utiliser `assets/nom.svg`.
+  Les chemins restent relatifs sous `/air-quality-prediction/slides/`.
+- Le Markdown standard fournit titres, listes, liens, tableaux et blocs de code.
+  Les directives Marp fournissent thème, pagination, fonds et disposition d’images.
+- Les listes avec `-` sont statiques ; celles avec `*` sont révélées progressivement
+  dans le lecteur HTML **Bespoke**. Cette interactivité ne s’applique pas à un PDF.
+- Écrire les mathématiques entre `$…$` ou `$$…$$`. Le moteur MathJax fourni par
+  Marp produit des SVG intégrés à la compilation, sans CDN nécessaire à la lecture.
+- Ajouter une note orateur dans un commentaire `<!-- Note pour la présentation. -->`.
+  Ces notes sont incluses dans le HTML public.
+
+## Personnaliser le thème
+
+`themes/aifs.css` déclare `/* @theme aifs */` et importe le thème Marp `default`.
+`.marprc.yml` l’enregistre ; le front matter sélectionne `theme: aifs` et `size: 16:9`.
+Modifier les variables de couleur, les espacements ou les polices système dans
+ce CSS. Aucune police distante n’est utilisée, et les accents français sont pris en charge.
+
+Les classes `cover`, `section` et `features` permettent des variantes locales :
+
+```markdown
+<!-- _class: section -->
+<!-- _backgroundColor: "#10243a" -->
+```
+
+Le préfixe `_` limite une directive à la diapositive courante. Sans ce préfixe,
+une directive locale comme `class` se transmet aux suivantes.
+Pour une image partagée avec le texte : `![bg right:42% 85%](assets/city.svg)`.
+Pour une image dans le flux : `![w:1080 Description](assets/pipeline.svg)`.
+Les diagrammes sont des SVG locaux ; aucun moteur Mermaid n’est ajouté.
+
+## Build local
+
+```bash
+npm run slides:build
+```
+
+Produit `dist/slides/index.html` et copie les SVG dans `dist/slides/assets/`.
+Ouvrir le HTML dans un navigateur, ou servir le dossier avec
+`python -m http.server 8000 --directory dist` puis ouvrir
+<http://localhost:8000/slides/>.
+
+## Build documentation & présentation
+```bash
+source .venv/bin/activate
+npm run site:build # == `zensical build --clean --strict` + `slides:publish`
+python -m http.server 8000 --directory site
+```
+
+## Références
+
+- [Marp CLI : commandes, lecteur Bespoke et thèmes](https://github.com/marp-team/marp-cli)
+- [Directives Marpit](https://marpit.marp.app/directives)
+- [Images et compositions](https://marpit.marp.app/image-syntax)
+- [Écrire un thème](https://marpit.marp.app/theme-css)
 
 # Bootstrap du projet
 
