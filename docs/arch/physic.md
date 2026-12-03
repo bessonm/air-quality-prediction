@@ -129,21 +129,18 @@ flowchart LR
 ```mermaid
 flowchart LR
 
-    DEV(["Data Scientist"])
+    DEV(["Équipe Data / ML"])
 
     subgraph LOCAL["Poste local"]
 
-        DATA[("Dataset historique<br/>NO₂ et météo observée")]
+        DATA[("Dataset historique<br/>Geod'air et Météo-France")]
 
-        TRAIN["Python / Prophet<br/>Entraînement"]
-
-        EVAL["Évaluation comparative<br/>MAE / RMSE"]
+        TRAIN["Python / Prophet<br/>Entraînement, évaluation<br/>et publication MLflow"]
 
         MANIFEST["Manifeste<br/>models.json"]
 
         DATA --> TRAIN
-        TRAIN --> EVAL
-        EVAL --> MANIFEST
+        TRAIN --> MANIFEST
     end
 
     subgraph AWS["AWS — Paris"]
@@ -154,7 +151,7 @@ flowchart LR
 
             DB[("SQLite<br/>Volume persistant")]
 
-            CONFIG["Configuration<br/>des versions"]
+            CONFIG["Manifeste des versions<br/>models.json"]
 
             BASE["MLflow Serving<br/>Prophet sans météo"]
 
@@ -165,26 +162,26 @@ flowchart LR
             CONFIG -.-> BASE
             CONFIG -.-> WEATHER
 
-            TRACK -.->|Résolution des versions| BASE
-            TRACK -.->|Résolution des versions| WEATHER
+            BASE -->|Résolution de version| TRACK
+            WEATHER -->|Résolution de version| TRACK
         end
 
-        S3[("Amazon S3<br/>Artefacts des modèles")]
+        S3[("Amazon S3<br/>Modèles et artefacts")]
 
-        S3 --> BASE
-        S3 --> WEATHER
+        S3 -->|Chargement| BASE
+        S3 -->|Chargement| WEATHER
     end
 
-    DEV -.->|Lance manuellement| TRAIN
+    DEV -.->|Lancement manuel| TRAIN
 
-    EVAL -->|Tunnel SSH| TRACK
+    TRAIN -->|HTTP via tunnel SSH| TRACK
 
-    TRAIN -->|Publication des modèles| S3
+    TRAIN -->|HTTPS via SDK AWS| S3
 
-    MANIFEST -->|Transfert SCP| CONFIG
+    MANIFEST -->|SCP| CONFIG
 
-    DEV -.->|Démarre les services via SSH| BASE
-    DEV -.->|Démarre les services via SSH| WEATHER
+    DEV -.->|Déploiement manuel via SSH| BASE
+    DEV -.->|Déploiement manuel via SSH| WEATHER
 
     classDef source fill:#F1F5F9,stroke:#64748B,color:#334155
     classDef data fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A
@@ -192,7 +189,7 @@ flowchart LR
 
     class DEV source
     class DATA data
-    class TRAIN,EVAL,TRACK,DB,S3,MANIFEST,CONFIG,BASE,WEATHER ml
+    class TRAIN,TRACK,DB,S3,MANIFEST,CONFIG,BASE,WEATHER ml
 ```
 
 ??? info "Contrôles de qualité — Geod'air"
