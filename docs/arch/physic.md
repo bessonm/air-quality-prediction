@@ -1,31 +1,32 @@
 # System context
 
 ```mermaid
-
 flowchart LR
+
     USER(["Utilisateur"])
     TEAM(["Équipe Data / ML"])
 
     SYSTEM["Air Quality Prediction<br/><br/>Consultation de l'historique<br/>et prévision du NO₂ à Paris"]
 
-    GEO["Geod'air<br/>Données de pollution"]
-    METEO["Open-Meteo<br/>Données météorologiques"]
+    GEO["Geod'air<br/>Observations de pollution"]
+    MF["Météo-France<br/>Observations météorologiques"]
+    OM["Open-Meteo<br/>Prévisions météorologiques"]
 
     USER <-->|Consulte et prédit| SYSTEM
     TEAM -->|Entraîne et administre| SYSTEM
 
     GEO -->|Observations NO₂| SYSTEM
-    METEO -->|Historique et prévisions météo| SYSTEM
+    MF -->|Historique météo| SYSTEM
+    OM -->|Prévisions météo J+1| SYSTEM
 
     classDef source fill:#F1F5F9,stroke:#64748B,color:#334155
     classDef system fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
     classDef actor fill:#DCFCE7,stroke:#16A34A,color:#14532D
 
-    class GEO,METEO source
+    class GEO,MF,OM source
     class SYSTEM system
     class USER,TEAM actor
 ```
-
 
 ## Cycle de vie
 

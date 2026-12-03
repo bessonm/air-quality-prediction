@@ -3,28 +3,29 @@ flowchart TB
 
     subgraph SOURCES["Sources de données"]
         GEO["Geod'air<br/>Observations NO₂"]
-        HIST["Open-Meteo<br/>Météo historique observée"]
+        HIST["Météo-France<br/>Observations météorologiques"]
         FORECAST["Open-Meteo<br/>Prévisions météorologiques"]
     end
 
-    subgraph TRAINING["Entraînement hors ligne"]
+    subgraph TRAINING["Entraînement hors ligne — Manuel"]
         DATA["Préparation du dataset historique"]
-        TRAIN["Entraînement et évaluation"]
+        TRAIN["Entraînement et évaluation<br/>MAE / RMSE"]
         REGISTRY[("Registre des modèles")]
     end
 
-    subgraph DAILY["Actualisation quotidienne"]
+    subgraph DAILY["Actualisation quotidienne — Automatique"]
         CRON["Planification"]
-        ETL["Collecte et validation"]
+        ETL["Collecte, transformation<br/>et validation"]
         NO2[("Observations NO₂")]
         WEATHER[("Prévisions météo J+1")]
     end
 
-    subgraph INFERENCE["Inférence en production"]
+    subgraph INFERENCE["Inférence en production — À la demande"]
         API["Service de prédiction"]
         M1["Prophet sans météo"]
         M2["Prophet avec météo"]
         UI["Interface utilisateur"]
+        USER(["Utilisateur"])
     end
 
     GEO --> DATA
@@ -47,6 +48,7 @@ flowchart TB
     API <-->|Date cible| M1
     API <-->|Date cible et météo prévue| M2
     API <--> UI
+    UI <--> USER
 
     classDef source fill:#F1F5F9,stroke:#64748B,color:#334155
     classDef data fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A
@@ -56,6 +58,5 @@ flowchart TB
     class GEO,HIST,FORECAST,CRON source
     class DATA,ETL,NO2,WEATHER data
     class TRAIN,REGISTRY,M1,M2 ml
-    class API,UI app
-
+    class API,UI,USER app
 ```
