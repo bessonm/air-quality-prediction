@@ -1,0 +1,134 @@
+{
+  "baseline": {
+    "name": "prophet-no2-baseline",
+    "version": "1",
+    "uri": "models:/prophet-no2-baseline/1",
+    "run_id": "77a9e9b49c524a2fa536b82f651449bd",
+    "metadata": {
+      "model": "prophet-no2-baseline",
+      "pollutant": "NO2",
+      "unit": "µg/m³",
+      "train_start": "2015-01-01",
+      "train_end": "2025-11-21",
+      "regressors": [],
+      "weather_units": {},
+      "source": "/home/bleam/code/jedha/air-quality-prediction/artifacts/prophet_mlflow/training.csv",
+      "data_sha256": "d6376d54940d8d95101451b935f45252ae32e31a8648fdd1ae9887a621533e11",
+      "quality": {
+        "source_rows": 4345,
+        "coverage": {
+          "temperature_mean": 0.9997698504027618,
+          "humidity_mean": 0.9979286536248562,
+          "wind_speed_mean": 0.9928653624856156,
+          "precipitation_sum": 0.9958573072497123,
+          "sea_level_pressure_mean": 0.9947065592635213
+        },
+        "missing_target": 0,
+        "common_rows": 4270,
+        "excluded_rows": 75
+      },
+      "sources": [
+        "Geod'air",
+        "Météo-France / Paris-Montsouris 75114001"
+      ],
+      "git_commit": "cece33131dc5f8cf2d71c0ea3387bcbf2a58f8be",
+      "git_dirty": true,
+      "evaluation": {
+        "protocol": "fixed_models_observed_target_weather_UTC",
+        "limitations": "Météo observée du jour cible, pas une validation avec prévisions archivées. Modèles figés après train_end, sans réentraînement aux origines de test. Persistance = observation de la veille, disponibilité supposée à l'origine. Le retard réel de publication Geod'air n'est pas simulé. Journées UTC ; fuseau des exports Geod'air supposé UTC, à confirmer. Station Montsouris et maille Open-Meteo distinctes.",
+        "start": "2025-11-25",
+        "end": "2026-11-23",
+        "days": 360,
+        "scores": {
+          "persistence": {
+            "mae": 5.891929012345679,
+            "rmse": 8.032843537364704,
+            "n_observations": 360.0
+          },
+          "baseline": {
+            "mae": 6.407841453832098,
+            "rmse": 8.4151601123238,
+            "n_observations": 360.0
+          },
+          "weather": {
+            "mae": 4.531799744382819,
+            "rmse": 5.905202732858117,
+            "n_observations": 360.0
+          }
+        }
+      }
+    }
+  },
+  "weather": {
+    "name": "prophet-no2-weather",
+    "version": "1",
+    "uri": "models:/prophet-no2-weather/1",
+    "run_id": "a792cf78ff4e48fcbc0636b29281c294",
+    "metadata": {
+      "model": "prophet-no2-weather",
+      "pollutant": "NO2",
+      "unit": "µg/m³",
+      "train_start": "2015-01-01",
+      "train_end": "2025-11-21",
+      "regressors": [
+        "temperature_mean",
+        "humidity_mean",
+        "wind_speed_mean",
+        "precipitation_sum",
+        "sea_level_pressure_mean"
+      ],
+      "weather_units": {
+        "temperature_mean": "°C",
+        "humidity_mean": "%",
+        "wind_speed_mean": "m/s",
+        "precipitation_sum": "mm",
+        "sea_level_pressure_mean": "hPa"
+      },
+      "source": "/home/bleam/code/jedha/air-quality-prediction/artifacts/prophet_mlflow/training.csv",
+      "data_sha256": "d6376d54940d8d95101451b935f45252ae32e31a8648fdd1ae9887a621533e11",
+      "quality": {
+        "source_rows": 4345,
+        "coverage": {
+          "temperature_mean": 0.9997698504027618,
+          "humidity_mean": 0.9979286536248562,
+          "wind_speed_mean": 0.9928653624856156,
+          "precipitation_sum": 0.9958573072497123,
+          "sea_level_pressure_mean": 0.9947065592635213
+        },
+        "missing_target": 0,
+        "common_rows": 4270,
+        "excluded_rows": 75
+      },
+      "sources": [
+        "Geod'air",
+        "Météo-France / Paris-Montsouris 75114001"
+      ],
+      "git_commit": "cece33131dc5f8cf2d71c0ea3387bcbf2a58f8be",
+      "git_dirty": true,
+      "evaluation": {
+        "protocol": "fixed_models_observed_target_weather_UTC",
+        "limitations": "Météo observée du jour cible, pas une validation avec prévisions archivées. Modèles figés après train_end, sans réentraînement aux origines de test. Persistance = observation de la veille, disponibilité supposée à l'origine. Le retard réel de publication Geod'air n'est pas simulé. Journées UTC ; fuseau des exports Geod'air supposé UTC, à confirmer. Station Montsouris et maille Open-Meteo distinctes.",
+        "start": "2025-11-25",
+        "end": "2026-11-23",
+        "days": 360,
+        "scores": {
+          "persistence": {
+            "mae": 5.891929012345679,
+            "rmse": 8.032843537364704,
+            "n_observations": 360.0
+          },
+          "baseline": {
+            "mae": 6.407841453832098,
+            "rmse": 8.4151601123238,
+            "n_observations": 360.0
+          },
+          "weather": {
+            "mae": 4.531799744382819,
+            "rmse": 5.905202732858117,
+            "n_observations": 360.0
+          }
+        }
+      }
+    }
+  }
+}

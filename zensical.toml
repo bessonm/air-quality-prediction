@@ -9,8 +9,8 @@ nav = [
   { "Accueil" = "index.md" },
   { "Données" = "data.md" },
   { "Architecture" = [
-    { "Logique" = "arch/logic.md" },
-    { "Physique" = "arch/physic.md" },
+    { "Architecture Logique" = "arch/logic.md" },
+    { "Architecture Physique" = "arch/physic.md" },
   ] },
   { "Recherche sur les modèles" = [
     { "Comparaison" = "research/model_comparison.md" },
@@ -21,6 +21,9 @@ nav = [
     { "Géod'air" = "api/geodair.md" },
     { "Météo-France — Champs horaires" = "api/meteo_france_descriptif_champs.md" },
   ] },
+]
+extra_css = [
+  "stylesheets/extra.css",
 ]
 
 [project.theme]

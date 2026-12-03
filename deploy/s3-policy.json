@@ -6,7 +6,7 @@
       "Action": [
         "s3:ListBucket"
       ],
-      "Resource": "arn:aws:s3:::YOUR_BUCKET"
+      "Resource": "arn:aws:s3:::BUCKET_NAME"
     },
     {
       "Effect": "Allow",
@@ -15,15 +15,15 @@
         "s3:PutObject"
       ],
       "Resource": [
-        "arn:aws:s3:::YOUR_BUCKET/raw/geodair/*",
-        "arn:aws:s3:::YOUR_BUCKET/raw/openmeteo/*",
-        "arn:aws:s3:::YOUR_BUCKET/curated/prophet_no2/*",
-        "arn:aws:s3:::YOUR_BUCKET/curated/daily/*",
-        "arn:aws:s3:::YOUR_BUCKET/artifacts/prophet_no2/*",
-        "arn:aws:s3:::YOUR_BUCKET/staging/weather_forecast/*",
-        "arn:aws:s3:::YOUR_BUCKET/metadata/*",
-        "arn:aws:s3:::YOUR_BUCKET/logs/pipeline/*",
-        "arn:aws:s3:::YOUR_BUCKET/mlflow/*"
+        "arn:aws:s3:::BUCKET_NAME/raw/geodair/*",
+        "arn:aws:s3:::BUCKET_NAME/raw/openmeteo/*",
+        "arn:aws:s3:::BUCKET_NAME/curated/prophet_no2/*",
+        "arn:aws:s3:::BUCKET_NAME/curated/daily/*",
+        "arn:aws:s3:::BUCKET_NAME/artifacts/prophet_no2/*",
+        "arn:aws:s3:::BUCKET_NAME/staging/weather_forecast/*",
+        "arn:aws:s3:::BUCKET_NAME/metadata/*",
+        "arn:aws:s3:::BUCKET_NAME/logs/pipeline/*",
+        "arn:aws:s3:::BUCKET_NAME/mlflow/*"
       ]
     }
   ]
