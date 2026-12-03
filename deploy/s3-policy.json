@@ -6,7 +6,7 @@
       "Action": [
         "s3:ListBucket"
       ],
-      "Resource": "arn:aws:s3:::YOUR_BUCKET"
+      "Resource": "arn:aws:s3:::aifs-air-quality-079740175000"
     },
     {
       "Effect": "Allow",
@@ -15,15 +15,15 @@
         "s3:PutObject"
       ],
       "Resource": [
-        "arn:aws:s3:::YOUR_BUCKET/raw/geodair/*",
-        "arn:aws:s3:::YOUR_BUCKET/raw/openmeteo/*",
-        "arn:aws:s3:::YOUR_BUCKET/curated/prophet_no2/*",
-        "arn:aws:s3:::YOUR_BUCKET/curated/daily/*",
-        "arn:aws:s3:::YOUR_BUCKET/artifacts/prophet_no2/*",
-        "arn:aws:s3:::YOUR_BUCKET/staging/weather_forecast/*",
-        "arn:aws:s3:::YOUR_BUCKET/metadata/*",
-        "arn:aws:s3:::YOUR_BUCKET/logs/pipeline/*",
-        "arn:aws:s3:::YOUR_BUCKET/mlflow/*"
+        "arn:aws:s3:::aifs-air-quality-079740175000/raw/geodair/*",
+        "arn:aws:s3:::aifs-air-quality-079740175000/raw/openmeteo/*",
+        "arn:aws:s3:::aifs-air-quality-079740175000/curated/prophet_no2/*",
+        "arn:aws:s3:::aifs-air-quality-079740175000/curated/daily/*",
+        "arn:aws:s3:::aifs-air-quality-079740175000/artifacts/prophet_no2/*",
+        "arn:aws:s3:::aifs-air-quality-079740175000/staging/weather_forecast/*",
+        "arn:aws:s3:::aifs-air-quality-079740175000/metadata/*",
+        "arn:aws:s3:::aifs-air-quality-079740175000/logs/pipeline/*",
+        "arn:aws:s3:::aifs-air-quality-079740175000/mlflow/*"
       ]
     }
   ]
