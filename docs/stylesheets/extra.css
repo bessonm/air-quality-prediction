@@ -1,0 +1,9 @@
+/* Make the content container wider (default is ~61rem) */
+.md-grid {
+  max-width: 96%; /* Or use `initial` / `100%` for full screen width */
+}
+
+/*!* Optional: Increase body font size *!*/
+/*.md-typeset {*/
+/*  font-size: 0.9rem; !* Default is 0.8rem (16px) *!*/
+/*}*/
