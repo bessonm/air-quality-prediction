@@ -7,12 +7,11 @@ Pour comprendre la pollution de l'air et ses impacts : https://www.ecologie.gouv
 
 Pour comprendre la réglementation: https://www.geodair.fr/reglementation
 
-## Documentation
+## Documentation & présentation
 
-- [Toolbox de présentation Marp (démonstration)](https://bessonm.github.io/air-quality-prediction/slides/)
-- [Modifier et prévisualiser les diapositives](slides/README.md)
-
-La documentation est accessible à l'adresse : [bessonm.github.io/air-quality-prediction](https://bessonm.github.io/air-quality-prediction/).
+- La documentation est accessible à l'adresse : [bessonm.github.io/air-quality-prediction](https://bessonm.github.io/air-quality-prediction/)
+- La présentation est accessible ici :  [https://bessonm.github.io/air-quality-prediction/slides/](https://bessonm.github.io/air-quality-prediction/slides/)
+    - [version pdf](https://bessonm.github.io/air-quality-prediction/slides/presentation.pdf)
 
 # Objectifs
 
