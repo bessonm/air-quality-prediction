@@ -30,6 +30,22 @@ TODO
 
 # Bootstrap du projet
 
+#### Quickstart avec direnv
+```bash
+git clone https://github.com/bessonm/air-quality-prediction.git
+cd air-quality-prediction
+git lfs pull
+direnv allow
+nano .env
+aws configure --profile air-quality    
+aws sts get-caller-identity
+```
+```bash
+python scripts/init_s3.py
+zensical serve
+mlflow --version
+```
+
 ## 1. Infrastructure AWS
 
 ### Configuration EC2
