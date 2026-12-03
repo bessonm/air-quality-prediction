@@ -8,21 +8,27 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi==0.165.0",
     "ipykernel>=7.4.0",
     "matplotlib>=3.11.2",
-    "numpy>=2.5.5",
-    "pandas>=3.1.1",
-    "prophet>=1.5.0",
+    "numpy==2.5.5",
+    "pandas==3.1.2",
+    "prophet==1.5.0",
     "pyarrow>=26.0.1",
     "python-dotenv>=1.2.4",
-    "requests>=2.34.2",
+    "requests==2.34.2",
     "scikit-learn>=1.9.1",
     "seaborn>=0.13.2",
+    "streamlit==1.67.0",
+    "uvicorn==0.55.0",
     "xgboost>=3.4.1",
 ]
 
 [project.scripts]
 air-quality-prediction = "air_quality_prediction:main"
+
+[project.optional-dependencies]
+mvp-mlflow = ["mlflow==3.18.0"]
 
 [build-system]
 requires = ["uv_build>=0.12.21,<0.13.0"]

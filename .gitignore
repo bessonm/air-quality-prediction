@@ -224,3 +224,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+/artifacts/mlflow/*.db*
+
+/logs/
+
+*.db
+*.db-wal
+*.db-shm
+.env
+*.pem
+
+# Modèles et évaluations du MVP local (régénérables)
+/artifacts/prophet_no2/
+/artifacts/prophet_mlflow/
+/mlruns/
+/deploy/models.json
+/aifs

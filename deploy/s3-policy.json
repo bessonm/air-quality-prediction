@@ -1,0 +1,30 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::YOUR_BUCKET"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::YOUR_BUCKET/raw/geodair/*",
+        "arn:aws:s3:::YOUR_BUCKET/raw/openmeteo/*",
+        "arn:aws:s3:::YOUR_BUCKET/curated/prophet_no2/*",
+        "arn:aws:s3:::YOUR_BUCKET/curated/daily/*",
+        "arn:aws:s3:::YOUR_BUCKET/artifacts/prophet_no2/*",
+        "arn:aws:s3:::YOUR_BUCKET/staging/weather_forecast/*",
+        "arn:aws:s3:::YOUR_BUCKET/metadata/*",
+        "arn:aws:s3:::YOUR_BUCKET/logs/pipeline/*",
+        "arn:aws:s3:::YOUR_BUCKET/mlflow/*"
+      ]
+    }
+  ]
+}
