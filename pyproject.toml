@@ -1,7 +1,7 @@
 [project]
 name = "air-quality-prediction"
 version = "0.1.0"
-description = "Add your description here"
+description = "Dans quelle mesure les concentrations de polluants de l'air sont-elles prévisibles à partir de leur historique, et quel apport ont les données météorologiques à cette prévision ?"
 readme = "README.md"
 authors = [
     { name = "Mael Besson", email = "3458542+bessonm@users.noreply.github.com" }

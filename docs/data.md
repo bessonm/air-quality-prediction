@@ -11,7 +11,7 @@ Les observations historiques de Geod'air et de Météo-France sont utilisées po
 - **Documentation :** [https://www.geodair.fr/api-ext/swagger](https://www.geodair.fr/api-ext/swagger)
 - **Données :** concentrations de NO₂ et PM2.5
 - **Granularité :** Moyenne horaire
-- **Périmètre :** Paris
+- **Périmètre :** Paris intra-muros, sélection de stations de fond urbain exploitées par Airparif
 - **Licence :** [Licence Ouverte / Open Licence version 2.0](https://www.data.gouv.fr/pages/legal/licences/etalab-2-0)
 
 ??? warning "Limites"
@@ -24,7 +24,7 @@ Les observations historiques de Geod'air et de Météo-France sont utilisées po
 - **Documentation :** [meteo-france](https://confluence-meteofrance.atlassian.net/wiki/spaces/OpenDataMeteoFrance/pages/621510657/Donn+es+climatologiques#%F0%9F%95%B0%EF%B8%8F-Donn%C3%A9es-horaires)
 - **Données :** cf. ci-après et [Champs horaires](api/meteo_france_descriptif_champs.md)
 - **Granularité :** Données horaire
-- **Périmètre :** Paris intra-muros, sélection de stations de fond urbain exploitées par Airparif.
+- **Périmètre :** Paris, station météorologique de référence Paris-Montsouris (code 75114001)
 - **Licence :** [Licence Ouverte / Open Licence version 2.0](https://www.data.gouv.fr/pages/legal/licences/etalab-2-0)
 
 ??? info "Exemple de données"

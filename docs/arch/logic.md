@@ -17,7 +17,7 @@ flowchart TB
         CRON["Planification"]
         ETL["Collecte, transformation<br/>et validation"]
         NO2[("Observations NO₂")]
-        WEATHER[("Prévisions météo J+1")]
+        WEATHER[("Prévisions météo<br/>J+1 à J+7")]
     end
 
     subgraph INFERENCE["Inférence en production — À la demande"]
@@ -43,7 +43,7 @@ flowchart TB
     REGISTRY --> M2
 
     NO2 --> API
-    WEATHER --> API
+    WEATHER -->|Sélection J+1| API
 
     API <-->|Date cible| M1
     API <-->|Date cible et météo prévue| M2
