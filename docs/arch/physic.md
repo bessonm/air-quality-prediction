@@ -13,12 +13,12 @@ flowchart LR
     GEO -->|Observations NO₂| SYSTEM
     MF -->|Historique météo| SYSTEM
     OM -->|Prévisions météo J+1| SYSTEM
-    classDef source fill: #F1F5F9, stroke: #64748B, color: #334155
-    classDef system fill: #DBEAFE, stroke: #2563EB, color: #1E3A8A, stroke-width: 2px
-    classDef actor fill: #DCFCE7, stroke: #16A34A, color: #14532D
-    class GEO, MF, OM source
+    classDef source fill:#F1F5F9,stroke:#64748B,color:#334155
+    classDef system fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+    classDef actor fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    class GEO,MF,OM source
     class SYSTEM system
-    class USER, TEAM actor
+    class USER,TEAM actor
 ```
 
 ## Cycle de vie
@@ -30,9 +30,9 @@ flowchart LR
     RUN["Run & Inference<br/>À la demande"]
     DATA -->|Données actualisées| RUN
     ML -->|Modèles versionnés| RUN
-    classDef data fill: #DBEAFE, stroke: #2563EB, color: #1E3A8A
-    classDef ml fill: #EDE9FE, stroke: #7C3AED, color: #4C1D95
-    classDef app fill: #DCFCE7, stroke: #16A34A, color: #14532D
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A
+    classDef ml fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95
+    classDef app fill:#DCFCE7,stroke:#16A34A,color:#14532D
     class DATA data
     class ML ml
     class RUN app
@@ -73,10 +73,10 @@ flowchart LR
 
     GEO -->|HTTPS| ETL
     METEO -->|HTTPS| ETL
-    classDef source fill: #F1F5F9, stroke: #64748B, color: #334155
-    classDef data fill: #DBEAFE, stroke: #2563EB, color: #1E3A8A
-    class GEO, METEO, CRON source
-    class ETL, RAW, CURATED, STAGING, LOGS data
+    classDef source fill:#F1F5F9,stroke:#64748B,color:#334155
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A
+    class GEO,METEO,CRON source
+    class ETL,RAW,CURATED,STAGING,LOGS data
 ```
 
 ??? info "Contrôles de qualité des données météorologiques"
@@ -219,12 +219,12 @@ flowchart LR
     MANIFEST -->|SCP| CONFIG
     DEV -.->|Déploiement manuel via SSH| BASE
     DEV -.->|Déploiement manuel via SSH| WEATHER
-    classDef source fill: #F1F5F9, stroke: #64748B, color: #334155
-    classDef data fill: #DBEAFE, stroke: #2563EB, color: #1E3A8A
-    classDef ml fill: #EDE9FE, stroke: #7C3AED, color: #4C1D95
+    classDef source fill:#F1F5F9,stroke:#64748B,color:#334155
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A
+    classDef ml fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95
     class DEV source
     class DATA data
-    class TRAIN, TRACK, DB, S3, MANIFEST, CONFIG, BASE, WEATHER ml
+    class TRAIN,TRACK,DB,S3,MANIFEST,CONFIG,BASE,WEATHER ml
 ```
 
 ??? info
@@ -265,12 +265,12 @@ flowchart LR
     end
 
     USER <-->|HTTP :8501| UI
-    classDef data fill: #DBEAFE, stroke: #2563EB, color: #1E3A8A
-    classDef ml fill: #EDE9FE, stroke: #7C3AED, color: #4C1D95
-    classDef app fill: #DCFCE7, stroke: #16A34A, color: #14532D
-    class NO2, METEO data
-    class BASE, WEATHER ml
-    class USER, UI, API app
+    classDef data fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A
+    classDef ml fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95
+    classDef app fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    class NO2,METEO data
+    class BASE,WEATHER ml
+    class USER,UI,API app
 ```
 
 ??? info "Inférence"
