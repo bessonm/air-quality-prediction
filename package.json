@@ -5,7 +5,8 @@
   "scripts": {
     "slides:dev": "marp --server slides",
     "slides:build": "marp slides/index.md --output dist/slides/index.html && node -e \"require('node:fs').cpSync('slides/assets', 'dist/slides/assets', { recursive: true })\"",
-    "slides:publish": "npm run slides:build && node -e \"require('node:fs').cpSync('dist/slides', 'site/slides', { recursive: true })\"",
+    "slides:pdf": "marp slides/index.md --pdf --browser chrome --allow-local-files --output dist/slides/presentation.pdf",
+    "slides:publish": "npm run slides:build && npm run slides:pdf && node -e \"require('node:fs').cpSync('dist/slides', 'site/slides', { recursive: true })\"",
     "site:build": "zensical build --clean --strict && npm run slides:publish"
   },
   "devDependencies": {

@@ -42,7 +42,14 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - run: npm run slides:publish
+      - name: Check Chrome
+        run: google-chrome --version
+      - name: Publish slides
+        run: npm run slides:publish
+      - name: Verify presentation outputs
+        run: |
+          test -s site/slides/index.html
+          test -s site/slides/presentation.pdf
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

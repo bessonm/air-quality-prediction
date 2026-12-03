@@ -35,6 +35,12 @@ uv run --locked zensical build --strict
 npm ci
 npm run slides:dev
 ```
+## Convertir en pdf
+
+```bash
+npm ci
+npm run slides:pdf
+```
 
 ## Modifier et ajouter des diapositives
 
