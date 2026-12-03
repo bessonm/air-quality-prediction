@@ -9,6 +9,9 @@ Pour comprendre la réglementation: https://www.geodair.fr/reglementation
 
 ## Documentation
 
+- [Toolbox de présentation Marp (démonstration)](https://bessonm.github.io/air-quality-prediction/slides/)
+- [Modifier et prévisualiser les diapositives](slides/README.md)
+
 La documentation est accessible à l'adresse : [bessonm.github.io/air-quality-prediction](https://bessonm.github.io/air-quality-prediction/).
 
 # Objectifs
