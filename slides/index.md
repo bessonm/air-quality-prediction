@@ -297,10 +297,92 @@ Fin du parcours principal. Pour viser 6 min, réduire la démo de 10 s et les ex
 
 ---
 
-<!-- _class: section -->
-<!-- _header: "AIFS / Annexes" -->
+<!-- _class: cover -->
+<!-- _paginate: false -->
+<!-- _header: "" -->
 
 # Annexes
+
+---
+
+<!-- _class: cnn -->
+<!-- _header: "Annexes / Analyse exploratoire" -->
+<!-- _footer: "Air Quality Prediction · Deep Learning" -->
+
+# Analyse temporelle et fréquentielle
+
+![w:530 h:340](assets/fft.png) ![w:530 h:340](assets/autocorrelation.png)
+
+**Périodicités et dépendances temporelles**
+
+Composante hebdomadaire du NO₂ · Saisonnalité annuelle
+
+> Exploiter l'historique pour anticiper les concentrations.
+
+---
+
+<!-- _class: cnn -->
+<!-- _header: "Annexes / Modélisation" -->
+<!-- _footer: "Air Quality Prediction · Deep Learning" -->
+
+# Architecture CNN-LSTM
+
+```text
+  Historique  ──→  CNN 1D  ──→  LSTM  ──→  Prédiction
+   pollution       Filtrage     Mémoire        J+1
+```
+
+### CNN — Extraction des caractéristiques
+
+Identification des motifs locaux du signal.
+
+### LSTM — Apprentissage temporel
+
+Exploitation des dépendances dans le temps.
+
+**Une architecture adaptée aux séries temporelles.**
+
+---
+
+<!-- _class: cnn -->
+<!-- _header: "Annexes / Analyse multivariée" -->
+<!-- _footer: "Air Quality Prediction" -->
+
+# Intégration de la météo
+
+![w:650 h:420](assets/weather-correlations.png) ![w:400 h:420](assets/cnn-weather.png)
+
+**Dispersion · Transport · Lessivage atmosphérique**
+
+---
+
+<!-- _class: features compact -->
+<!-- _class: cnn -->
+<!-- _header: "Annexes / Évaluation" -->
+<!-- _footer: "Air Quality Prediction · Expérimentations" -->
+
+# Optimisation et performances
+
+**Optuna — 30 essais par polluant**
+
+| Modèle | MAE | RMSE |
+| :--- | :---: | :---: |
+| Persistance | 5,83 | 7,98 |
+| Prophet | 6,36 | 8,39 |
+| CNN-LSTM | 5,35 | 7,14 |
+| Prophet + météo | 4,45 | 5,82 |
+| **CNN-LSTM + météo** | **4,27** | **5,54** |
+
+*NO₂ — Prédiction J+1 — Erreurs en µg/m³*
+
+**−20,3 % avec météo · −4,1 % par rapport à Prophet + météo**
+
+## −20,3 % pour le NO₂
+
+Réduction de l'erreur grâce à la météo.
+
+*Optimisation univariée et benchmark final distincts.*
+*Météo observée lors de l'évaluation.*
 
 ---
 

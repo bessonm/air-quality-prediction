@@ -50,3 +50,99 @@ section.section code { background: #263d53; color: #f8fafc; }
 section.section th { background: #263d53; }
 section.section td { background: var(--navy); color: white; }
 section.features { border-top: 12px solid var(--cyan); }
+
+
+section.cnn {
+    padding: 45px 55px;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    font-size: 23px;
+}
+
+section.cnn h1 {
+    width: 100%;
+    font-size: 36px;
+    margin: 0 0 25px;
+    text-align: center;
+    color: #10243a;
+}
+
+section.cnn p {
+    width: 100%;
+    margin: 10px 0;
+    text-align: center;
+}
+
+section.cnn p:has(img) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+section.cnn img {
+    object-fit: contain;
+    max-width: 100%;
+}
+
+section.cnn table {
+    margin: 15px auto;
+    font-size: 22px;
+    width: 85%;
+    table-layout: auto;
+}
+
+section.cnn td,
+section.cnn th {
+    padding: 10px 15px;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+section.cnn th {
+    background: #10243a;
+    color: white;
+}
+
+section.cnn strong {
+    color: #0e7490;
+}
+
+section.cnn pre {
+    width: 95%;
+    box-sizing: border-box;
+    margin: 20px auto;
+    font-size: 21px;
+    padding: 20px;
+    background: #edf6f7;
+}
+
+section.cnn blockquote {
+    width: 90%;
+    box-sizing: border-box;
+    margin: 15px auto;
+    padding: 10px 15px;
+    font-size: 21px;
+    background: #edf6f7;
+    border-left: 4px solid #0e7490;
+}
+
+section.cnn em {
+    font-size: 17px;
+    color: #475569;
+}
+
+section.cnn p:has(img) {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 30px;
+}
+
+section.cnn p:has(img) img {
+    flex-shrink: 0;
+    object-fit: contain;
+}
