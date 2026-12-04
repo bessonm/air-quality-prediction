@@ -1,15 +1,99 @@
 ---
-marp: true
-theme: aifs
-size: 16:9
-paginate: true
-header: "AIFS / Présentation toolbox"
-footer: "Air Quality Prediction · Démonstration uniquement"
-title: "Presentation Toolbox — AIFS"
-description: "Démonstration des possibilités de Markdown, Marp et CSS."
-author: "Projet AIFS"
-lang: fr
-math: mathjax
+style: |
+  section.cnn {
+    padding: 45px 55px;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    font-size: 23px;
+  }
+
+  section.cnn h1 {
+    width: 100%;
+    font-size: 36px;
+    margin: 0 0 25px;
+    text-align: center;
+    color: #10243a;
+  }
+
+  section.cnn p {
+    width: 100%;
+    margin: 10px 0;
+    text-align: center;
+  }
+
+  section.cnn p:has(img) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+  }
+
+  section.cnn img {
+    object-fit: contain;
+    max-width: 100%;
+  }
+
+  section.cnn table {
+    margin: 15px auto;
+    font-size: 22px;
+    width: 85%;
+    table-layout: auto;
+  }
+
+  section.cnn td,
+  section.cnn th {
+    padding: 10px 15px;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  section.cnn th {
+    background: #10243a;
+    color: white;
+  }
+
+  section.cnn strong {
+    color: #0e7490;
+  }
+
+  section.cnn pre {
+    width: 95%;
+    box-sizing: border-box;
+    margin: 20px auto;
+    font-size: 21px;
+    padding: 20px;
+    background: #edf6f7;
+  }
+
+  section.cnn blockquote {
+    width: 90%;
+    box-sizing: border-box;
+    margin: 15px auto;
+    padding: 10px 15px;
+    font-size: 21px;
+    background: #edf6f7;
+    border-left: 4px solid #0e7490;
+  }
+
+  section.cnn em {
+    font-size: 17px;
+    color: #475569;
+  }
+
+    section.cnn p:has(img) {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 30px;
+  }
+
+  section.cnn p:has(img) img {
+    flex-shrink: 0;
+    object-fit: contain;
+  }
 ---
 
 <!-- _class: cover -->
@@ -162,3 +246,91 @@ Aucun moteur de diagrammes supplémentaire.
 **À vous d’écrire la suite dans `slides/index.md`.**
 
 <!-- Exemple de note orateur : montrer la pagination, puis ouvrir la vue présentateur avec P. Les notes font partie du HTML publié ; ne pas y placer d’informations confidentielles. -->
+
+
+---
+---
+
+<!-- _class: cnn -->
+<!-- _header: "AIFS / Analyse du signal" -->
+<!-- _footer: "Air Quality Prediction · Deep Learning" -->
+
+---
+
+<!-- _class: cnn -->
+<!-- _header: "AIFS / Analyse exploratoire" -->
+<!-- _footer: "Air Quality Prediction · Deep Learning" -->
+
+# Analyse temporelle et fréquentielle
+
+![w:530 h:340](assets/fft.png) ![w:530 h:340](assets/autocorrelation.png)
+
+**Périodicités et dépendances temporelles**
+
+Composante hebdomadaire du NO₂ · Saisonnalité annuelle
+
+> Exploiter l'historique pour anticiper les concentrations.
+
+---
+
+<!-- _class: cnn -->
+<!-- _header: "AIFS / Modélisation" -->
+<!-- _footer: "Air Quality Prediction · Deep Learning" -->
+
+# Architecture CNN-LSTM
+
+```text
+  Historique  ──→  CNN 1D  ──→  LSTM  ──→  Prédiction
+   pollution       Filtrage     Mémoire        J+1
+```
+
+### CNN — Extraction des caractéristiques
+
+Identification des motifs locaux du signal.
+
+### LSTM — Apprentissage temporel
+
+Exploitation des dépendances dans le temps.
+
+**Une architecture adaptée aux séries temporelles.**
+
+---
+
+<!-- _class: cnn -->
+<!-- _header: "AIFS / Analyse multivariée" -->
+<!-- _footer: "Air Quality Prediction" -->
+
+# Intégration de la météo
+
+![w:650 h:420](assets/weather-correlations.png) ![w:400 h:420](assets/cnn-weather.png)
+
+**Dispersion · Transport · Lessivage atmosphérique**
+
+---
+
+<!-- _class: cnn -->
+<!-- _header: "AIFS / Évaluation" -->
+<!-- _footer: "Air Quality Prediction · Expérimentations" -->
+
+# Optimisation et performances
+
+**Optuna — 30 essais par polluant**
+
+| Modèle | MAE | RMSE |
+| :--- | :---: | :---: |
+| Persistance | 5,83 | 7,98 |
+| Prophet | 6,36 | 8,39 |
+| CNN-LSTM | 5,35 | 7,14 |
+| Prophet + météo | 4,45 | 5,82 |
+| **CNN-LSTM + météo** | **4,27** | **5,54** |
+
+*NO₂ — Prédiction J+1 — Erreurs en µg/m³*
+
+**−20,3 % avec météo · −4,1 % par rapport à Prophet + météo**
+
+## −20,3 % pour le NO₂
+
+Réduction de l'erreur grâce à la météo.
+
+*Optimisation univariée et benchmark final distincts.*
+*Météo observée lors de l'évaluation.*
