@@ -10,11 +10,22 @@ description: "Prévision de pollution atmosphérique"
 author: "Équipe projet AIFS"
 lang: fr
 ---
-<!-- _class: features -->
+
+<!-- _class: cover -->
+<!-- _paginate: false -->
+<!-- _header: "" -->
+
+**DEMO DAY / AIFS**
 
 # Prédiction de la qualité de l'air
 
 ## La météo permet-elle d'améliorer les prédictions ?
+
+---
+
+<!-- _class: features -->
+
+# MVP — Choix des polluants
 
 | NO₂ | PM2.5 |
 |:---|:---|
@@ -27,9 +38,12 @@ lang: fr
 <!--
 Andrea — 40 s — Cumul 0:40
 
-Nous avons étudié deux polluants atmosphériques :
-le dioxyde d'azote, principalement associé aux
-combustions, et les particules fines PM2.5.
+La pollution de l'air est un tueur silencieux. Elle touche la santé humaine comme les écosystèmes. Le NO2 est un gaz irritant issu surtout du trafic diesel et du chauffage. Les PM2.5 sont des particules très fines qui pénètrent dans le sang et les poumons, avec des risques sanitaires graves.
+
+- NO2: saisonnier
+- PM2.5: "particulate matter"
+- PM10: grosse particule -> moins impactant santé
+- Ozone (O3) écarté car haute atmosphere / radiation solaire
 
 Ces polluants présentent des dynamiques différentes,
 notamment en matière de dispersion.
@@ -43,31 +57,25 @@ une application permettant d'anticiper les concentrations.
 
 <!-- _class: features compact -->
 
-# Données et périmètre du MVP
+# MVP — Données et périmètre
 
 | Source | Données |
 |:---|:---|
-| Geod'air | Concentrations historiques |
+| Geod'air | Concentrations observées |
 | Météo-France | Météo observée à Montsouris |
 | Open-Meteo | Prévisions météorologiques |
 
-- Quatre stations parisiennes de fond urbain.
-- Historique 2015–2026.
-- Agrégation horaire puis journalière.
+- Quatre stations parisiennes de fond urbain
+- Historique 2015–2026
+- Agrégation horaire puis journalière
 
 **MVP : concentration moyenne de NO₂ à Paris à J+1.**
 
 <!--
 Mael — 20 s — Cumul 1:00
 
-Nous avons retenu quatre stations de fond parisiennes
-pour leur continuité historique.
-
-Les concentrations sont agrégées quotidiennement
-et associées aux données météorologiques.
-
-Pour le MVP, nous nous concentrons sur le NO₂
-à Paris et sur un horizon de prévision d'une journée.
+- Choix par continuité historique
+- PM2.5 : changements de stations
 -->
 
 ---
@@ -91,19 +99,17 @@ Pour le MVP, nous nous concentrons sur le NO₂
 <!--
 Mael — 35 s — Cumul 1:35
 
-Pour notre MVP, nous utilisons Prophet, un modèle
-de séries temporelles léger et adapté au déploiement.
+- séries temporelles
+- Tendance LT et saisonnalités (annuelles, hebdo)
+- Facile à interpréter
+- Entraînement peu couteux sur CPU
+- Intégration de variables externes (météo)
 
-Nous disposons d'une version avec météo et d'une
-version sans météo, comparées à la persistance.
+MAE = mesure de l'erreur absolue moyenne
+    - Problème de régression -> prédiction valeur numérique continue
+    - Facile à interpréter (unité du polluant µg/m³)
+RMSE = pénalisation plus forte des grandes erreurs
 
-DEMONSTRATION :
-- Montrer l'historique.
-- Afficher la prévision sans météo.
-- Afficher la prévision avec météo.
-
-La démonstration montre le fonctionnement du produit.
-L'évaluation scientifique est présentée ensuite.
 -->
 
 ---
@@ -1006,16 +1012,4 @@ S3
 
 **Priorité : benchmark commun en conditions opérationnelles.**
 
----
-
-<!-- _class: cover -->
-<!-- _paginate: false -->
-<!-- _header: "" -->
-
-# Merci !
-
-[Application](http://ec2-15-237-138-59.eu-west-3.compute.amazonaws.com:8501/weather)
-
-[Documentation](https://bessonm.github.io/air-quality-prediction/)
-
-[Dépôt GitHub](https://github.com/bessonm/air-quality-prediction)
+    
