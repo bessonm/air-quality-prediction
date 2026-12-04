@@ -26,6 +26,9 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: "true"
+      CHROME_NO_SANDBOX: "1"
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -42,8 +45,8 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - name: Check Chrome
-        run: google-chrome --version
+      - name: Install pinned Chrome for Mermaid and Marp
+        run: npm run slides:browser
       - name: Publish slides
         run: npm run slides:publish
       - name: Verify presentation outputs
