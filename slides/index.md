@@ -25,18 +25,17 @@ lang: fr
 
 <!-- _class: cover -->
 
-TODO
-Slide sommaire
-- Démarche et Périmètre du MVP
-  - Limite géographique
-  - Limite polluant
-  - Données
-  - Modèle
-- Démo
-- Architecture
-  - Entrainement
-  - ETL
-  - Déploiement / Inférence
+<!-- _class: cover -->
+
+# Sommaire
+
+**01 — Démarche scientifique**
+
+**02 — Démonstration et résultats**
+
+**03 — Architecture**
+
+**04 — Conclusion et perspectives**
 
 <!--
 10 s
@@ -46,38 +45,40 @@ Slide sommaire
 
 <!-- _class: cover -->
 
-TODO
-Slide Démarche scientifique
+**01 / DÉMARCHE SCIENTIFIQUE**
+
+## Des choix guidés par les données
+
 <!--
 2 s
 -->
 
 ---
 
-<!-- _class: features -->
-<!-- _header: "MVP - Démarche" -->
+<!-- _class: features compact -->
+<!-- _footer: 'Sources : [Data Cards](https://bessonm.github.io/air-quality-prediction/data/)' -->
 
-# MVP - Choix du périmètre géographique
+# Sources identifiées
 
-| Île-de-France | Vallée de l'Arve |
-|---|---|
-| Très urbanisée | Rural et industiel |
-| Forte densité de population (20k hab./km²)| Faible densité de population (120 hab./km²)|
-| Nombreuses stations (intra-muros) | Aucune station locale dans la vallée |
-
-**Décision:** Paris
+| Source | Usage | Licence |
+|---|---|---|
+| Geod’air | Historiques observé | Ouverte 2.0 |
+| Météo-France | Historique observé | Ouverte 2.0 |
+| Open-Meteo | Historique de prévision | CC BY 4.0 |
 
 <!--
-10 s
-On a choisi une zone géographique intuitivement polluée. Où la pollution a un impact fort sur bcp d'habitant
-On a hésité avec d'autres zone comme la vallée d'Arves réputée pour ses pics de pollution.
-Mais on a vu dqu'elle n'avait pas directement station de mesure, donc on l'a écarté et on a retenu Paris pour le MVP
+30 s
+- Historique de dix ans recherché
+- Montsouris confirmé dans le manifeste
+- Entraînement et test observés
+- Inférence prévue
 -->
 
 ---
 
 <!-- _class: features -->
 <!-- _header: "MVP - Démarche - Choix du périmètre géographique" -->
+<!-- _footer: 'Sources : [Geodair - carte des stations](https://www.geodair.fr/donnees/referentiel-mesure)' -->
 
 <style scoped>
 .comparison {
@@ -132,11 +133,18 @@ Aucune station locale dans la vallée
 
 **Décision:** Paris
 
+<!--
+10 s
+On a choisi une zone géographique intuitivement polluée. Où la pollution a un impact fort sur bcp d'habitant
+On a hésité avec d'autres zone comme la vallée d'Arves réputée pour ses pics de pollution.
+Mais on a vu dqu'elle n'avait pas directement station de mesure, donc on l'a écarté et on a retenu Paris pour le MVP
+-->
+
 ---
 
 <!-- _class: features compact -->
 <!-- _header: "MVP - Démarche" -->
-<!-- _footer: 'Sources : [Geodair](https://www.geodair.fr/reglementation)' -->
+<!-- _footer: 'Sources : [Geodair - réglementation](https://www.geodair.fr/reglementation)' -->
 
 # Qualité de l'air - Quels sont les principaux polluants ? 
 
@@ -262,12 +270,8 @@ Limiter l’influence immédiate d’un axe routier.
 
 --- 
 <!-- _class: cover -->
-<!-- _header: '' -->
-<!-- _footer: '' -->
 
-# Démonstration
-
-[Ouvrir l’application](http://ec2-15-237-138-59.eu-west-3.compute.amazonaws.com:8501)
+[**02 / DÉMONSTRATION ET RÉSULTATS**](http://ec2-15-237-138-59.eu-west-3.compute.amazonaws.com:8501)
 
 <!--
 55 s
@@ -302,8 +306,10 @@ Limiter l’influence immédiate d’un axe routier.
 
 <!-- _class: cover -->
 
-TODO
-Slide Architecture
+**03 / ARCHITECTURE**
+
+## Du notebook à la production
+
 <!--
 2 s
 -->
@@ -408,6 +414,16 @@ Observabilité : logs ETL, qualité, santé et latence API, fraîcheur, versions
 
 ---
 
+<!-- _class: cover -->
+
+**04 / PERSPECTIVES**
+
+<!--
+2 s
+-->
+
+---
+
 <!-- _class: features compact -->
 <!-- _header: 'MVP - Conclusion' -->
 <!-- _footer: 'Sources : [Manifeste MLflow](https://github.com/bessonm/air-quality-prediction/blob/test/artifacts/prophet_mlflow_aws/models.json) · [Architecture physique](https://bessonm.github.io/air-quality-prediction/arch/physic/)' -->
@@ -458,31 +474,6 @@ Observabilité : logs ETL, qualité, santé et latence API, fraîcheur, versions
 # Annexes
 
 Justifications scientifiques · Qualité des données · Architecture
-
----
-
-<!-- _class: features compact -->
-<!-- _footer: 'Sources : [Documentation des données](https://bessonm.github.io/air-quality-prediction/data/) · [Open-Meteo Previous Runs](https://open-meteo.com/en/docs/previous-runs-api) · [Historical Forecast](https://open-meteo.com/en/docs/historical-forecast-api)' -->
-
-# Trois sources ouvertes, deux usages météo
-
-| Source | Usage | Licence |
-|---|---|---|
-| Geod’air | Concentrations mesurées | Ouverte 2.0 |
-| Météo-France | Météo observée : train et test | Ouverte 2.0 |
-| Open-Meteo | Météo prévue : inférence J+1 | CC BY 4.0 |
-
-Les archives de prévisions à échéance fixe ne couvrent pas toute la période depuis 2015.
-
-**Choix :** historique observé à Paris-Montsouris ; prévisions aux mêmes coordonnées pour l’inférence. **Limite :** observation ponctuelle ≠ maille prévue.
-
-<!--
-30 s
-- Historique de dix ans recherché
-- Montsouris confirmé dans le manifeste
-- Entraînement et test observés
-- Inférence prévue
--->
 
 --- 
 
