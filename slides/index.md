@@ -76,8 +76,8 @@ lang: fr
 
 ---
 
-<!-- _class: features -->
-<!-- _header: "MVP - Démarche - Choix du périmètre géographique" -->
+<!-- _class: features compact -->
+<!-- _header: "MVP - Démarche - périmètre géographique" -->
 <!-- _footer: 'Sources : [Geodair - carte des stations](https://www.geodair.fr/donnees/referentiel-mesure)' -->
 
 <style scoped>
@@ -143,10 +143,10 @@ Mais on a vu dqu'elle n'avait pas directement station de mesure, donc on l'a éc
 ---
 
 <!-- _class: features compact -->
-<!-- _header: "MVP - Démarche" -->
+<!-- _header: "MVP - Démarche - choix du polluant" -->
 <!-- _footer: 'Sources : [Geodair - réglementation](https://www.geodair.fr/reglementation)' -->
 
-# Qualité de l'air - Quels sont les principaux polluants ? 
+# Quel polluants retenir ? 
 
 | Polluant | Principales sources |
 |---|---|
@@ -168,18 +168,17 @@ Puisque nous avons choisi Paris, nous retenu les 2 polluants qui caratèrise le 
 ---
 
 <!-- _class: features compact -->
-<!-- _header: "MVP - Démarche" -->
+<!-- _header: "MVP - Démarche - choix du polluant" -->
 <!-- _footer: 'Source : [Notebook 001 — exploration des données Geod’air](https://github.com/bessonm/air-quality-prediction/blob/test/notebooks/eda/001-analyse_no2_pm25_2015_2026_paris.ipynb)' -->
 
-# Pourquoi retenir le NO₂ pour le MVP ?
+# Pourquoi réduire à un seul polluant ?
 
 | NO₂ | PM2.5 |
 |---|---|
-| Quatre stations de fond : environ 104 000 lignes brutes chacune | Réseau de fond évolutif |
-| Historique fourni depuis 2015 | Paris Centre → Les Halles en 2019 |
-| Panel sélectionné fixe | Paris 18e ajouté en 2022 |
+| Réseau plus stable | Réseau évolutif |
+| Historique fourni depuis 2015 | Paris Centre → Les Halles en 2019, puis ajout de Paris 18e en 2022 |
 
-**Décision :** Privilégier la continuité historique du NO₂ pour le premier MVP.
+**Décision :** NO₂ uniquement pour privilégier la continuité historique des mesures 
 
 <!--
 25 s
@@ -191,22 +190,33 @@ Puisque nous avons choisi Paris, nous retenu les 2 polluants qui caratèrise le 
 ---
 
 <!-- _class: features compact -->
-<!-- _header: "MVP - Démarche" -->
+<!-- _header: "MVP - Démarche - choix des stations" -->
 <!-- _footer: 'Sources : [Notebook 001](https://github.com/bessonm/air-quality-prediction/blob/test/notebooks/eda/001-analyse_no2_pm25_2015_2026_paris.ipynb) · [Coordonnées des stations](https://bessonm.github.io/air-quality-prediction/arch/physic/) · [Contours Ville de Paris (ODbL)](https://opendata.paris.fr/explore/dataset/arrondissements/)' -->
 
 ![bg right:43% 94%](assets/generated/paris-stations.png)
 
-# Pourquoi des stations de fond ?
+# Choix des stations de mesures
 
-| Moyenne (µg/m³) | NO₂ | PM2.5 |
-|---|---:|---:|
-| Fond urbain | 27,3 | 12,1 |
-| Périphérique Est | 54,0 | 14,7 |
-| Écart relatif | **+98 %** | +21 % |
+| Moyenne (µg/m³) | NO₂ |
+|---|---:|
+| Fond urbain | 27,3 |
+| Périphérique Est | 54,0 |
+| Écart relatif | **+98 %** |
 
-Limiter l’influence immédiate d’un axe routier.
 
-**Cible :** moyenne horaire des stations disponibles, puis moyenne journalière.
+| Station NO₂ | Lignes brutes |
+|---|---:|
+| Paris 12e | 104 280 |
+| Paris 13e | 104 232 |
+| Paris 7e | 104 232 |
+| Paris 18e | 104 136 |
+| Stade Lenglen | 94 776 |
+| Les Halles | 62 568 |
+| Paris Centre | 41 424 |
+
+**Décision:** 4 stations de fond Limiter l’influence immédiate d’un axe routier
+
+**Cible :** moyenne horaire des stations disponibles, puis moyenne journalière
 
 *Moyenne non pondérée ; couverture variable ; pas une mesure d’exposition individuelle.*
 
@@ -491,27 +501,6 @@ Justifications scientifiques · Qualité des données · Architecture
 | Précipitations | −0,089 | −0,119 | 0 |
 
 Maximum absolu de Spearman parmi les lags 0–30 ; Pearson au même lag. Les retards ne correspondent pas aux entrées du Prophet déployé. Corrélation ≠ causalité ni apport individuel démontré.
-
-
-
----
-
-<!-- _class: features compact -->
-<!-- _footer: 'Source : [Notebook 001](https://github.com/bessonm/air-quality-prediction/blob/test/notebooks/eda/001-analyse_no2_pm25_2015_2026_paris.ipynb)' -->
-
-# Disponibilité des stations de fond
-
-| Station NO₂ | Lignes brutes |
-|---|---:|
-| Paris 12e | 104 280 |
-| Paris 13e | 104 232 |
-| Paris 7e | 104 232 |
-| Paris 18e | 104 136 |
-| Stade Lenglen | 94 776 |
-| Les Halles | 62 568 |
-| Paris Centre | 41 424 |
-
-Quatre historiques les plus fournis. Le volume brut ne garantit pas la disponibilité de chaque mesure valide.
 
 ---
 
