@@ -204,21 +204,8 @@ Puisque nous avons choisi Paris, nous retenu les 2 polluants qui caratèrise le 
 | Écart relatif | **+98 %** |
 
 
-| Station NO₂ | Lignes brutes |
-|---|---:|
-| Paris 12e | 104 280 |
-| Paris 13e | 104 232 |
-| Paris 7e | 104 232 |
-| Paris 18e | 104 136 |
-| Stade Lenglen | 94 776 |
-| Les Halles | 62 568 |
-| Paris Centre | 41 424 |
-
-**Décision:** 4 stations de fond Limiter l’influence immédiate d’un axe routier
-
-**Cible :** moyenne horaire des stations disponibles, puis moyenne journalière
-
-*Moyenne non pondérée ; couverture variable ; pas une mesure d’exposition individuelle.*
+**Décision 1:** Stations de fond pour limiter l’influence immédiate d’un axe routier 
+**Décision 2:** 4 stations réparties avec un volume de données proche (104K lignes) 
 
 <!--
 30 s
