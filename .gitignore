@@ -244,3 +244,8 @@ __marimo__/
 /mlruns/
 /deploy/models.json
 /aifs
+
+# Fichiers dérivés des blocs Mermaid de slides/index.md
+/slides/index.rendered.md
+/slides/assets/generated/diagram-*.mmd
+/slides/assets/generated/diagram-*.svg

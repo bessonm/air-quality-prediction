@@ -3,11 +3,9 @@ marp: true
 theme: aifs
 size: 16:9
 paginate: true
-header: "AIFS / Air Quality Prediction"
-footer: "MVP - Prévision du NO₂ à Paris"
-title: "Air Quality Prediction — Demo Day"
-description: "Prévision de pollution atmosphérique"
-author: "Équipe projet AIFS"
+header: ''
+footer: ''
+title: 'Demo Day - AIFS'
 lang: fr
 ---
 
@@ -20,488 +18,556 @@ lang: fr
 # Prédiction de la qualité de l'air
 ## La météo permet-elle d'améliorer les prédictions ?
 
----
-<!-- _class: features -->
-<!-- _footer: 'Source : [Airparif — bilans et cartes](https://www.airparif.asso.fr/surveiller-la-pollution/bilans-et-cartes-annuels-de-pollution)' -->
-# Choix des polluants
-
-| Polluant | Décision |
-|---|---|
-| NO₂ | marqueur de pollution urbaine |
-| PM2.5 | dynamique différente et complémentaire |
-| PM10 | Hors périmètre : particules fines et grossières |
-| O₃ | Hors périmètre : formation photochimique, autre dynamique |
-
+<!--
+10 s
+-->
 ---
 
-<!-- _class: features -->
-<!-- _footer: 'ex. réactions chimiques + NO₂  = nitrate (PM2.5)' -->
+<!-- _class: cover -->
 
-# Choix des polluants
+<!-- _class: cover -->
 
-## Un gaz: le Dioxyde d'azote (NO₂)
-- Combustion : trafic, chauffage, industrie
-- Irritation et atteintes respiratoires
-- Contribue à l'ozone et particules  par formation secondaire
+# Sommaire
 
-## Des particules fines : PM2.5 ("Particulate Matter" ≤ 2,5 µm)
-- Combustion, agriculture, abrasion (pneu), formation secondaire
-- Atteintes respiratoires et cardiovasculaires
+**01 — Démarche scientifique**
+
+**02 — Démonstration et résultats**
+
+**03 — Architecture**
+
+**04 — Conclusion et perspectives**
 
 <!--
-30 s — Cumul 0:35.
-NO₂ gaz fortement lié aux combustions en ville, et les particules fines, qui proviennent de sources plus diverses ou se forment dans l'atmosphère.
+10 s - 20s
 -->
 
 ---
 
-<!-- _class: features -->
-<!-- _footer: 'Source : [Notebook 001 — exploration pollution](https://github.com/bessonm/air-quality-prediction/blob/main/notebooks/eda/001-analyse_no2_pm25_2015_2026_paris.ipynb)' -->
+<!-- _class: cover -->
 
-# Le NO₂ est davantage marqué par le trafic local
+**01 / DÉMARCHE SCIENTIFIQUE**
 
-| Concentrations moyennes historiques | NO₂ | PM2.5 |
-|---|---:|---:|
-| Fond urbain (µg/m³) | 27,3 | 12,1 |
-| Périphérique Est (µg/m³) | 54,0 | 14,7 |
-| Écart relatif | **+98 %** | **+21 %** |
-
-Le NO₂ présente un contraste local plus marqué. Les PM2.5 peuvent rester en suspension et être transportées sur de grandes distances.
-
----
-
-<!-- _class: features -->
-
-## Dispersion différente :
-- NO₂: très concentré près des sources d'émission et diminue rapidement avec la distance
-- PM2.5: en suspension beaucoup plus longtemps et voyagent sur de longues distances
-
-**Hypothèse :** la météo peut améliorer la prévision des deux polluants, avec des apports différents
-
----
-
-<!-- _class: features -->
-<!-- _footer: 'Source : [Notebook 001 — disponibilité des stations](https://github.com/bessonm/air-quality-prediction/blob/main/notebooks/eda/001-analyse_no2_pm25_2015_2026_paris.ipynb)' -->
-
-# MVP - Choix du NO₂ à Paris
-
-- **Paris :** territoire urbain dense, réseau de mesures et périmètre maîtrisable
-- **NO₂ :** 4 stations de fond aux historiques bruts les plus fournis (environ 104 000 lignes chacune, 2015–2026)
-- **Fond urbain :** limiter l’influence immédiate d’un axe routier & plusieurs stations réduisent la dépendance à un seul capteur
-- **PM2.5 :** Paris Centre jusqu’en 2019, Les Halles depuis 2019, Paris 18e depuis 2022. Le réseau change davantage. Série moins homogène.
-
-> Cible : concentration moyenne journalière de NO₂ à Paris, à J+1, en µg/m³.
+## Des choix guidés par les données
 
 <!--
-22 s
-- Choix par continuité historique
-- PM2.5 : changements de stations
-- Un polluant, une ville, un horizon
+20 - 25 s
 -->
 
 ---
 
 <!-- _class: features compact -->
-<!-- _footer: 'Sources : [Notebook 010 — exploration météo](https://github.com/bessonm/air-quality-prediction/blob/main/notebooks/eda/010-analyse_correlation_meteo.ipynb) · [Harmonisation des données](https://bessonm.github.io/air-quality-prediction/data/)' -->
+<!-- _footer: 'Sources : [Data Cards](https://bessonm.github.io/air-quality-prediction/data/)' -->
 
-# MVP - Choix des cinq variables météo
+# Sources identifiées
 
-| Variable quotidienne | Lien avec la concentration de NO₂ |
+| Source | Usage | Licence |
+|---|---|---|
+| Geod’air | Historiques observé | Ouverte 2.0 |
+| Météo-France | Historique observé | Ouverte 2.0 |
+| Open-Meteo | Prévision météo | CC BY 4.0 |
+
+<!--
+25 - 45 s
+-->
+
+---
+
+<!-- _class: features compact -->
+<!-- _header: "MVP - Démarche - périmètre géographique" -->
+<!-- _footer: 'Sources : [Geodair - carte des stations](https://www.geodair.fr/donnees/referentiel-mesure)' -->
+
+<style scoped>
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  align-items: start;
+  text-align: center;
+}
+
+.comparison h3 {
+  margin: 0 0 15px;
+  font-size: 26px;
+}
+
+.comparison img {
+  width: 100%;
+  height: 390px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.comparison p {
+  font-size: 20px;
+  margin-top: 15px;
+  color: #64748b;
+}
+</style>
+
+<div class="comparison">
+
+<div>
+
+### Île-de-France
+
+<img src="assets/station-idf.png">
+
+Forte densité, nombreuses stations
+
+</div>
+
+<div>
+
+### Vallée de l’Arve
+
+<img src="assets/station-arve-gen.png">
+
+Aucune station locale dans la vallée
+
+</div>
+</div>
+
+> **Décision:** Paris
+
+<!--
+45 - 1'15
+- Zones intuitivement polluées avec un impact santé / env
+- Retiens dispo des données et plus impact population
+-->
+
+---
+
+<!-- _class: features compact -->
+<!-- _header: "MVP - Démarche - choix du polluant" -->
+<!-- _footer: 'Sources : [Geodair - réglementation](https://www.geodair.fr/reglementation)' -->
+
+# Quels polluants retenir ? 
+
+| Polluant | Principales sources |
 |---|---|
-| Vitesse moyenne du vent | Dispersion des émissions |
-| Température moyenne | Chauffage, saisonnalité et réactions chimiques |
-| Pression moyenne au niveau de la mer | Stagnation possible |
-| Humidité relative moyenne | Indice des masses d’air et conditions de réaction chimiques |
-| Cumul des précipitations | Effet indirect possible, Dépôt et conditions de dispersion|
+| PM10 / PM2.5 (particules fines) | **Chauffage bois**, **trafic**, agriculture |
+| NO₂ (dioxydes d'azote) | **trafic** |
+| SO₂ (dioxyde de soufre) | Industrie, raffineries |
+| Ozone (O₃) | Formation secondaire (par réactions chimiques) |
+| Ammoniac (NH₃) | Agriculture (95 %)|
+
+> **Décision :** PM2.5 & NO₂
 
 <!--
-20 s
-- Pertinence physique et disponibilité
-- Vent/température : signaux exploratoires
-- Pression/humidité/pluie : indicateurs indirects
+1'15 - 1'30
+- qualité de l'air = nb polluants mesurés et réglementés pour leurs effets sur la santé
+- Paris -> 2 polluants caractèristiques
 -->
 
 ---
-<!-- _class: features -->
-<!-- _footer: 'Sources : [Notebook 001](https://github.com/bessonm/air-quality-prediction/blob/main/notebooks/eda/001-analyse_no2_pm25_2015_2026_paris.ipynb) · [Documentation](https://bessonm.github.io/air-quality-prediction/)' -->
-# MVP - Isoler l’apport météo
 
-| Modèle | Information utilisée |
+<!-- _class: features compact -->
+<!-- _header: "MVP - Démarche - choix du polluant" -->
+<!-- _footer: 'Source : [Notebook 001 — exploration des données Geod’air](https://github.com/bessonm/air-quality-prediction/blob/test/notebooks/eda/001-analyse_no2_pm25_2015_2026_paris.ipynb)' -->
+
+# Pourquoi réduire à un seul polluant ?
+
+| NO₂ | PM2.5 |
 |---|---|
-| Persistance | Dernière concentration : référence naïve |
-| Prophet | Date, tendance et saisonnalités apprises |
-| Prophet + météo | Même famille + cinq régresseurs météo |
+| Réseau plus stable | Réseau évolutif |
+| Historique fourni depuis 2015 | Paris Centre → Les Halles en 2019, puis ajout de Paris 18e en 2022 |
+
+> **Décision :** NO₂ uniquement pour privilégier la continuité historique des mesures 
 
 <!--
-12 s
-- Baseline simple
-- Comparaison contrôlée
+1'30 - 2'
+- PM2.5 : rupture de composition
+- Paris : périmètre maîtrisé
+- !! Historique brut != pas juste mesures valides
 -->
 
 ---
 
-<!-- _class: features -->
+<!-- _class: features compact -->
+<!-- _header: "MVP - Démarche - choix des stations" -->
+<!-- _footer: 'Sources : [Notebook 001](https://github.com/bessonm/air-quality-prediction/blob/test/notebooks/eda/001-analyse_no2_pm25_2015_2026_paris.ipynb) · [Coordonnées des stations](https://bessonm.github.io/air-quality-prediction/arch/physic/)' -->
 
-# Démonstration : demain à Paris
+![bg right:43% 94%](assets/generated/paris-stations.png)
 
-[Ouvrir l’application](http://ec2-15-237-138-59.eu-west-3.compute.amazonaws.com:8501/weather)
+# Comment choisir les stations de mesures ?
+
+| Moyenne (µg/m³) | NO₂ |
+|---|---:|
+| Fond urbain | 27,3 |
+| Périphérique Est | 54,0 |
+| Écart relatif | **+98 %** |
+
+
+> **Décision 1:** Stations de fond pour limiter l’influence immédiate d’un axe routier 
+> **Décision 2:** 4 stations réparties avec un volume de données proche (104K lignes) 
 
 <!--
-ne prouve pas qu'un modèle est meilleur. c'est le rôle du test de validation.
+2' - 2'30
+- Contraste local du NO₂
+- Quatre secteurs, pas couverture uniforme
+- Moyenne horaire / station -> Moyenne Jour / station -> Moyenne 4 stations
 -->
 
 ---
 
-<!-- _class: features -->
+<!-- _class: features compact -->
+<!-- _header: "MVP - Démarche - Choix modèle de référence" -->
+<!-- _footer: 'Sources : [Prophet](https://facebook.github.io/prophet/) · [Code d’évaluation](https://github.com/bessonm/air-quality-prediction/blob/test/src/air_quality_prediction/models/prophet_weather.py)' -->
 
-# La météo réduit bien l’erreur de prévision
+# Quel modèle de référence ?
 
-![w:1080](assets/mae-mvp.svg)
-
-**−29 %** vs Prophet seul · **−23 %** vs persistance
-
-*360 journées communes — météo observée, pas prévue.*
-
-<!--
-35 s — Cumul 2:20.
-Avec la météo observée, l'erreur moyenne passe de 6,41 à 4,53 microgrammes par mètre cube, soit 29 % de moins. La MAE mesure l'écart moyen en valeur absolue, facile à interpréter. La RMSE donne davantage de poids aux grandes erreurs et confirme le gain. Il reste à le confirmer en production.
-Notes : 
-- MAE = moyenne de |prévision − observation| 
-- RMSE = racine de la moyenne des erreurs au carré.
-- Les deux sont en µg/m³, plus faible = mieux. La MAE décrit une erreur typique au sens de la moyenne absolue, la RMSE est sensible aux grandes erreurs
--->
----
-
-<!-- _class: features -->
-
-# Entrainement
-
-![w:1080](assets/sources-meteo.svg)
-
-- **2015–2025 :** apprentissage des tendances et cycles
-- **2025–2026 :** 360 journées communes de test
-- **Montsouris :** historique horaire continu
+- **Baseline:** Persistance naïve
+- **Prophet:**
+  - Adapté Time Series et cycles (annuels,  hebdo)
+  - Facile à interprété
+  - Léger (CPU)
+  - Extensible avec des regresseurs externes (météo)
+- **Mean Absolute Error:**
+  - Problème de régression, cible en valeur numérique continue
+  - Facile à interpréter (même unité cible en µg/m³)
 
 <!--
-40 s — Cumul 3:35.
-Nous avons privilégié dix années d'apprentissage pour observer plusieurs cycles saisonniers, et environ une année de test pour couvrir les quatre saisons sans mélanger passé et futur. Les 360 jours sont les dates communes effectivement évaluables après validation, pas un nombre choisi pour optimiser le résultat. Montsouris offre une excellente continuité historique. Les archives de prévisions ne couvrent pas toute la période 2015–2026 : nous apprenons donc sur les observations Météo-France et utilisons Open-Meteo en production.
-Notes : dates effectives du manifeste : 01/01/2015–21/11/2025, test 25/11/2025–23/11/2026, 360 jours. 4 345 lignes sources, 4 270 communes après validation, 75 exclues sur l'ensemble, pas uniquement le test. Dix ans environ, pas une durée optimale démontrée : tester fenêtres récentes et changements structurels (Covid, renouvellement du parc automobile). Modèles figés, persistance suppose la veille disponible. Montsouris : 148 181 horodatages horaires uniques, 100 % des heures attendues entre 2010 et novembre 2026 dans l'exploration de 17 postes, pas 100 % des mesures de chaque variable. Station unique évite de mélanger les conditions de mesure, mais ne couvre pas les microclimats, Open-Meteo interrogé aux mêmes coordonnées, maille distincte. Archives récentes exploitables pour le test sous réserve de disponibilité des variables et des runs. Sources : notebook 002, manifeste MLflow, https://open-meteo.com/en/docs/previous-runs-api et https://open-meteo.com/en/docs/historical-forecast-api.
+2'30 - 3'
+- Persistance : référence naïve
+- Deux Prophet pour isoler l'apport météo
+- MAE : unité de la cible /  RMSE : grandes erreurs
 -->
 
 ---
 
-<!-- _class: features -->
+<!-- _class: features compact -->
+<!-- _header: "MVP - Démarche - Régresseurs météo" -->
+<!-- _footer: 'Sources : [Notebook 010 — corrélations](https://github.com/bessonm/air-quality-prediction/blob/test/notebooks/eda/010-analyse_correlation_meteo.ipynb) · [Données](https://bessonm.github.io/air-quality-prediction/data/)' -->
 
-# ETL
+# Cinq variables météo pour expliquer les variations
 
-![w:1080](assets/etl-quotidien.svg)
+| Variable quotidienne | Lien physique ou indirect avec le NO₂ |
+|---|---|
+| Vent moyen | Dispersion des émissions |
+| Température moyenne | Chauffage bois et chimie atmosphérique |
+| Pression moyenne au niveau de la mer | Stagnation possibles |
+| Humidité relative moyenne | Masses d’air et conditions chimiques |
+| Cumul des précipitations | "Lessivage" et dépôt indirect |
 
-**Chaque matin :** collecte, contrôles et publication.
-
-- Mesures invalides, doublons et révisions
-- Unités et agrégations harmonisées
+> **Décision :** 5 variables. Pertinence physique, disponibilité et compatibilité Météo-France / OpenMeteo
 
 <!--
-30 s — Cumul 4:40.
-Une difficulté majeure est que les données ne sont pas toujours complètes et peuvent être corrigées après publication. Notre pipeline quotidien vérifie les mesures, traite les doublons, réintègre les révisions récentes et harmonise les variables. Les données brutes restent dans S3. Une nouvelle version NO₂ n'est publiée que si elle est valide. Si la météo est trop ancienne ou incomplète, le modèle météo refuse la prédiction.
-Notes : validité Geod'air = 1, concentrations finies positives ou nulles, fenêtre incrémentale débutant six jours avant la dernière observation, pas d'imputation NO₂, jours UTC, fuseau Geod'air à confirmer. Météo : 168 heures pour J+1–J+7, couverture complète des cinq variables pour le jour cible, fraîcheur ≤24 h. Cron à 8 h dans le fuseau du serveur. Le repli sans météo ne couvre pas toutes les pannes de la chaîne. Source : docs/arch/physic.md, scripts/run_pipeline.py.
+3' - 3'30
+- Variables communes aux deux sources
+- Corrélation Vent et température ressortent spearman/pearson
+- != classement des cinq meilleures corrélations
+-->
+
+--- 
+<!-- _class: cover -->
+
+[**02 / DÉMONSTRATION ET RÉSULTATS**](http://ec2-15-237-138-59.eu-west-3.compute.amazonaws.com:8501)
+
+<!--
+3'30 - 3'45
+- Historique et fraîcheur
+- Prévision sans météo
+- Prévision avec météo
+- Versions des modèles
+- Démo = fonctionnement, pas preuve statistique
 -->
 
 ---
 
-<!-- _class: features -->
+<!-- _class: features compact -->
+<!-- _header: 'MVP - Résultats' -->
+<!-- _footer: 'Source : [Manifeste des modèles MLflow](https://github.com/bessonm/air-quality-prediction/blob/test/artifacts/prophet_mlflow_aws/models.json)' -->
 
-# Deploiement
+# La météo observée réduit la MAE de 29 %
 
-![w:1080](assets/deploiement.svg)
+![w:1000](assets/generated/mae-mvp.png)
 
-**Entraînement manuel · ETL automatique · Inférence à la demande**
+**−29 %** sur Prophet seul 
+**−23 %** sur la persistance
 
 <!--
-30 s — Cumul 5:10.
-Nous avons séparé les cycles des données, des modèles et de l'application. Prophet apprend les tendances et les cycles du calendrier, avec ou sans météo. Il est léger à servir sur CPU. Les entraînements sont locaux, les modèles versionnés dans MLflow, les données et artefacts conservés dans S3. Sur EC2, Docker Compose héberge les services de prédiction, FastAPI et Streamlit. Le tout est documenté et reproductible.
-Notes : EC2 t3.small, 2 vCPU/2 Gio, cinq conteneurs permanents et un temporaire ETL. MLflow Tracking et registre, SQLite persistante, manifeste des versions transféré manuellement, deux serving distincts. Baseline reçoit uniquement la date, variante météo date + cinq régresseurs, les observations récentes ne sont pas des entrées directes. SSH restreint, IAM, ports internes, Streamlit HTTP public pour la démo, à sécuriser. S3 initialisé par Boto3, provisioning EC2 et déploiement encore manuels. Sources : compose.mlflow.yaml, CONTRIBUTING.md, docs/arch/physic.md.
+3'45 - 4
+- Plus faible = meilleur
+- Prophet seul moins bon que persistance
+- !! Gain expérimental avec météo observée
 -->
 
 ---
 
-<!-- _class: features -->
+<!-- _class: cover -->
 
-# Aller au-delà de Prophet : XGBoost
+**03 / ARCHITECTURE**
 
-![w:1080](assets/mae-hybride.svg)
-
-**−48 % vs persistance** dans cette expérimentation.
-
-*Recherche non déployée — protocole distinct du MVP.*
+## Du notebook à la production
 
 <!--
-30 s — Cumul 5:40.
-Prophet apprend une tendance générale, mais ne réagit pas directement aux concentrations récentes. XGBoost, un ensemble d'arbres de décision, peut exploiter ces observations et apprendre à corriger les erreurs de Prophet. L'hybride avec météo atteint une MAE de 2,97 contre 5,69 pour sa propre persistance. C'est une piste prometteuse, pas une comparaison directe avec le MVP.
-Notes : notebook 004-hybride_meteo_no2_pm25 : NO₂ MAE persistance 5,69, Prophet 6,25, XGBoost 5,19, hybride 4,86, XGBoost météo 4,14, hybride météo 2,97. PM2.5 : 3,14 / 3,03 / 2,43 pour persistance / hybride / hybride météo. Onze variables météo observées, retards de pollution, moyenne mobile, résidu de la veille, calendrier. Prophet walk-forward annuel, résidus hors échantillon. Vérifier disponibilité réelle des lags, dates et données, puis réentraîner sur benchmark commun avant publication MLflow. Ne pas présenter le gain comme un résultat opérationnel.
+4' - 4'05 s
 -->
 
 ---
 
-<!-- _class: features -->
+<!-- _class: features compact -->
+<!-- _header: 'MVP - Architecture' -->
+<!-- _footer: 'Sources : [Script d’entraînement](https://github.com/bessonm/air-quality-prediction/blob/test/scripts/train_prophet_models.py) · [Manifeste MLflow](https://github.com/bessonm/air-quality-prediction/blob/test/artifacts/prophet_mlflow_aws/models.json)' -->
 
-# Apprendre les séquences : CNN-LSTM
+# Entrainement et évaluation
 
-![w:1080](assets/mae-cnn.svg)
+```mermaid
+flowchart LR
+    A["01/2015 — 11/2025<br/>Entraînement local"] --> B["11/2025 — 11/2026<br/>Test : 360 jours"] --> C["MLflow<br/>Modèles et métriques"]
+```
 
-**Un réseau neuronal exploite les motifs et l'historique.**
+> **4 345 lignes sources − 75 exclues = 4 270 retenues** (ensemble du dataset)
 
-*Recherche non déployée — benchmark distinct.*
+- 10 années : observer plusieurs cycles saisonniers
+- 360 jour de test: couvrir 1 cycle complet
 
 <!--
-25 s — Cumul 6:05.
-Nous avons également testé un réseau neuronal qui apprend des motifs locaux et leur évolution dans le temps. Sur son propre jeu de test NO₂, l'ajout de météo améliore la MAE, puis l'optimisation la réduit encore. Cette approche est plus complexe à intégrer car elle exige des fenêtres historiques disponibles et cohérentes. Nous voulons comparer les trois familles à conditions égales.
-Notes : notebook 014 : NO₂ 620 prédictions, fenêtre 30 j, MAE 5,5414 persistance / 5,0239 univarié / 4,8877 multivarié / 4,7851 optimisé, PM2.5 669 prédictions, fenêtre 7 j, MAE 3,1593 / 3,0630 / 2,9525 / 2,8445. Les pourcentages de gains du notebook sont en MSE, pas MAE. Vérifier le contrat temporel des variables météo et des fenêtres avant comparaison opérationnelle. Pas de classement global entre expériences.
+4' - 4'35
+- Séparation chronologique
+- 360 dates communes après contrôles
+- Pas de prévisions météo archivées dans le test
+- MLflow : traçabilité
 -->
 
 ---
 
-<!-- _class: features -->
+<!-- _class: features compact -->
+<!-- _header: 'MVP - Architecture' -->
+<!-- _footer: 'Source : [Architecture physique — Data Engineering](https://bessonm.github.io/air-quality-prediction/arch/physic/)' -->
+
+# Un ETL quotidien
+
+```mermaid
+flowchart LR
+    A[Geod’air] --> C[ETL Python / Cron]
+    B[Open-Meteo] --> C
+    C --> D[(S3 brut)]
+    D --> E[Nettoyage et agrégation]
+    E --> F[Validation]
+    F --> G[(Données publiées)]
+```
+
+| Contrôles | Règles principales |
+|---|---|
+| NO₂ | Validité, concentrations, doublons, révisions |
+| Météo | Unités, complétude, fraîcheur à l’inférence |
+| Publication NO₂ | Dates continues, pas d’imputation, version valide |
+
+> En cas d’échec de publication NO₂, la dernière version valide reste disponible.
+
+<!--
+4'35 - 5'
+- Collecte quotidienne
+- Révisions Geod’air : fenêtre rejouée
+- Validation avant publication
+- Logs et rapports S3
+-->
+
+---
+
+<!-- _class: features compact -->
+<!-- _header: 'MVP - Architecture' -->
+<!-- _footer: 'Source : [Architecture physique — Run](https://bessonm.github.io/air-quality-prediction/arch/physic/)' -->
+
+# Architecture d'inférence
+
+<img src="assets/run.png">
+
+<!--
+5' - 5'35 s
+- EC2 unique / CPU / maîtrise coûts
+- S3 persistant
+- Deux contrats de serving distincts
+- Observabilité existante, pas alertes
+-->
+
+---
+
+<!-- _class: cover -->
+
+**04 / PERSPECTIVES**
+
+<!--
+5'45 s
+-->
+
+---
+
+<!-- _class: features compact -->
+<!-- _header: 'MVP - Conclusion' -->
+<!-- _footer: 'Sources : [Manifeste MLflow](https://github.com/bessonm/air-quality-prediction/blob/test/artifacts/prophet_mlflow_aws/models.json) · [Architecture physique](https://bessonm.github.io/air-quality-prediction/arch/physic/)' -->
 
 # Limites et prochaines étapes
 
-- **Valider :** rejouer les prévisions météo archivées à J+1
-- **Améliorer :** benchmark commun, hybride, PM2.5
-- **Surveiller :** mesurer les erreurs réelles et déclencher des alertes
-- **Industrialiser :** CI/CD, provisioning et organisation du dépôt
+| Limite actuelle | Prochaine étape |
+|---|---|
+| Test avec météo observée | Backtest avec prévisions archivées |
+| Covid, parc automobile, politiques de circulation | Comparer les profondeurs d’entraînement |
+| Couverture variable des stations (PM2.5) | Sensibilité au panel et seuil de couverture |
+| Un seul polluant, un seul horizon | PM2.5, J+2/J+3 et modèles comparés à protocole commun |
+| Entraînement et déploiement manuels | CI/CD -> Pipeline d’entraînement et provisionning (TF) |
+| Absence d’alerting et de suivi des erreurs réelles | Historiser les prédictions, superviser et alerter |
 
-> Le potentiel est démontré sur données observées, le gain opérationnel reste à confirmer.
+**Gain expérimental démontré, gain opérationnel à confirmer**
 
 <!--
-35 s — Cumul 6:40.
-Notre priorité est de vérifier le gain avec les prévisions réellement disponibles à l'heure de décision. Il faudra tenir compte du retard des mesures, vérifier les fuseaux et comparer toutes les architectures sur les mêmes données. Nous avons déjà les logs, rapports de qualité et versions, nous devons historiser les prédictions et mesurer leurs erreurs réelles. Enfin, automatiser le déploiement et intégrer l'hybride permettrait de passer à un service plus robuste.
-Notes : six limites du manifeste : météo observée, modèles figés, persistance suppose la veille disponible, délai Geod'air non simulé, UTC Geod'air supposé, station Montsouris et maille Open-Meteo distinctes. Single Runs API ou Previous Runs API : une échéance fixe de 24 h n'est pas équivalente à une journée entière prévue à 8 h, vérifier disponibilité du run. Observabilité existante : logs ETL, qualité, durée, latence des succès API, santé API, fraîcheur, versions, pas d'alertes ni suivi continu de qualité. CI/CD future : Terraform, GitHub Actions, registre d'images, OIDC et déploiement contrôlé, séparer notebooks/scripts, harmoniser dépendances, HTTPS/authentification, rollback. Instance unique sans HA. Sources : manifeste, documentation physique, CONTRIBUTING.md.
+5'45 - 6'30
+- Priorité : météo réellement prévue
+- Tester la robustesse temporelle
+- Automatiser sans surdimensionner
 -->
 
 ---
 
 <!-- _class: cover -->
-<!-- _paginate: false -->
-<!-- _header: "" -->
+<!-- _header: '' -->
+<!-- _footer: '' -->
 
 # Merci !
-## De la donnée brute à la prédiction en production
 
-[Application](http://ec2-15-237-138-59.eu-west-3.compute.amazonaws.com:8501/weather) · [Documentation](https://bessonm.github.io/air-quality-prediction/) · [Dépôt GitHub](https://github.com/bessonm/air-quality-prediction)
+## Questions ?
+
+[Application](http://ec2-15-237-138-59.eu-west-3.compute.amazonaws.com:8501/weather) · [Documentation](https://bessonm.github.io/air-quality-prediction/) · [GitHub](https://github.com/bessonm/air-quality-prediction)
 
 <!--
-5 s — Cumul 6:45.
-Nous avons mesuré un gain potentiel de la météo et construit une application fonctionnelle de bout en bout. Merci.
-Fin du parcours principal. Pour viser 6 min, réduire la démo de 10 s et les explications des slides 6, 7, 8, 11, 12, 13 de 5 à 10 s, conserver la limite scientifique.
+5 s
+- Résultat expérimental
+- MVP fonctionnel
 -->
 
 ---
 
 <!-- _class: cover -->
-<!-- _paginate: false -->
-<!-- _header: "" -->
+<!-- _header: '' -->
 
 # Annexes
 
 ---
 
-<!-- _class: cnn -->
-<!-- _header: "Annexes / Analyse exploratoire" -->
-<!-- _footer: "Air Quality Prediction · Deep Learning" -->
-
-# Analyse temporelle et fréquentielle
-
-![w:530 h:340](assets/fft.png) ![w:530 h:340](assets/autocorrelation.png)
-
-**Périodicités et dépendances temporelles**
-
-Composante hebdomadaire du NO₂ · Saisonnalité annuelle
-
-> Exploiter l'historique pour anticiper les concentrations.
-
----
-
-<!-- _class: cnn -->
-<!-- _header: "Annexes / Modélisation" -->
-<!-- _footer: "Air Quality Prediction · Deep Learning" -->
-
-# Architecture CNN-LSTM
-
-```text
-  Historique  ──→  CNN 1D  ──→  LSTM  ──→  Prédiction
-   pollution       Filtrage     Mémoire        J+1
-```
-
-### CNN — Extraction des caractéristiques
-
-Identification des motifs locaux du signal.
-
-### LSTM — Apprentissage temporel
-
-Exploitation des dépendances dans le temps.
-
-**Une architecture adaptée aux séries temporelles.**
-
----
-
-<!-- _class: cnn -->
-<!-- _header: "Annexes / Analyse multivariée" -->
-<!-- _footer: "Air Quality Prediction" -->
-
-# Intégration de la météo
-
-![w:650 h:420](assets/weather-correlations.png) ![w:400 h:420](assets/cnn-weather.png)
-
-**Dispersion · Transport · Lessivage atmosphérique**
-
----
-
 <!-- _class: features compact -->
-<!-- _class: cnn -->
-<!-- _header: "Annexes / Évaluation" -->
-<!-- _footer: "Air Quality Prediction · Expérimentations" -->
+<!-- _footer: 'Source : [Architecture physique — observabilité et compromis](https://bessonm.github.io/air-quality-prediction/arch/physic/)' -->
 
-# Optimisation et performances
+# Observabilité et industrialisation
 
-**Optuna — 30 essais par polluant**
-
-| Modèle | MAE | RMSE |
-| :--- | :---: | :---: |
-| Persistance | 5,83 | 7,98 |
-| Prophet | 6,36 | 8,39 |
-| CNN-LSTM | 5,35 | 7,14 |
-| Prophet + météo | 4,45 | 5,82 |
-| **CNN-LSTM + météo** | **4,27** | **5,54** |
-
-*NO₂ — Prédiction J+1 — Erreurs en µg/m³*
-
-**−20,3 % avec météo · −4,1 % par rapport à Prophet + météo**
-
-## −20,3 % pour le NO₂
-
-Réduction de l'erreur grâce à la météo.
-
-*Optimisation univariée et benchmark final distincts.*
-*Météo observée lors de l'évaluation.*
-
----
-
-<!-- _class: features compact -->
-<!-- _footer: 'Sources : [Notebook 001](https://github.com/bessonm/air-quality-prediction/blob/main/notebooks/eda/001-analyse_no2_pm25_2015_2026_paris.ipynb) · [ETL pollution](https://github.com/bessonm/air-quality-prediction/blob/main/src/air_quality_prediction/pollution.py)' -->
-
-# Moyenne journalière des stations de fond
-
-| Exemple fictif à 10 h | Paris 18e | Paris 12e | Paris 13e | Paris 7e |
-|---|---:|---:|---:|---:|
-| NO₂ (µg/m³) | 20 | 24 | 24 | 28 |
-
-**Moyenne horaire : (20 + 24 + 24 + 28) / 4 = 24 µg/m³.**
-
-Concentration journalière = moyenne des heures disponibles.
-
-- Moyenne non pondérée : pas une estimation de l’exposition de la population
-- Stations et heures disponibles variables, aucun seuil minimal de couverture horaire NO₂
-- Risque de variations artificielles, les pics horaires sont masqués
-
-<!--
-20 s
-- Exemple illustratif : quatre valeurs présentes
-- Moyenne spatiale puis temporelle
-- Couverture mesurée, pas de seuil
--->
-
----
-
-<!-- _class: features compact -->
-<!-- _footer: 'Sources : [Notebook 002](https://github.com/bessonm/air-quality-prediction/blob/main/notebooks/eda/002-exploration_meteo_france_paris.ipynb) · [Open-Meteo — archives](https://open-meteo.com/en/docs/previous-runs-api) · [Données](https://bessonm.github.io/air-quality-prediction/data/)' -->
-
-# Choix sources de données
-
-**Open-Meteo** Les archives de prévisions ne couvrent pas toute la période 2015–2026 à échéance J+1 (la plupart depuis 2024).
-
-| Entraînement et test | Inférence J+1 |
+| Existant | À construire |
 |---|---|
-| Geod’air : NO₂ observé | Open-Meteo : météo prévue pour demain |
-| Météo-France : météo observée à Montsouris | Coordonnées de référence de Montsouris |
-| Historique horaire continu dans l’EDA | Cinq variables harmonisées, agrégées par jour UTC |
+| Logs et rapports ETL dans S3 | Alertes automatiques |
+| Santé et latence API | Supervision centralisée |
+| Fraîcheur et versions | Historisation et mesure des erreurs réelles |
+| MLflow et Docker Compose | Promotion contrôlée, rollback, CI/CD |
 
-**Limite :** le modèle apprend sur la météo observée, puis reçoit de la météo prévue. Le gain en exploitation reste à mesurer.
-
-<!--
-25 s
-- Montsouris : référence commune
-- Pas dix ans de prévisions archivées J+1
-- Observé ≠ prévu, station ≠ maille
--->
+- 1 seule instance EC2 (pas HA/FT ni scaling auto)
 
 ---
 
 <!-- _class: features compact -->
-<!-- _footer: 'Source : [Architecture physique — contrôles de qualité](https://bessonm.github.io/air-quality-prediction/arch/physic/)' -->
+<!-- _footer: 'Source : [Data cards](https://bessonm.github.io/air-quality-prediction/data/) · [Open-Meteo CC BY 4.0](https://open-meteo.com/en/licence)' -->
 
-# ETL quotidien
+# Harmonisation Météo-France / Open-Meteo
+
+| Météo-France | Open-Meteo | Agrégation | Unité |
+|---|---|---|---|
+| T | temperature_2m | Moyenne | °C |
+| U | relative_humidity_2m | Moyenne | % |
+| FF | wind_speed_10m | Moyenne | m/s |
+| RR1 | precipitation | Somme | mm |
+| PMER | pressure_msl | Moyenne | hPa |
+
+Dates UTC, mêmes variables et unités
+Observations != prévisions
+
+---
+
+<!-- _class: features compact -->
+<!-- _footer: 'Source : [Architecture physique — Geodair](https://bessonm.github.io/air-quality-prediction/arch/physic/)' -->
+
+# Contrôles ETL — Geod’air
+
+| Étape | Règles |
+|---|---|
+| Ingestion | Export non vide, colonnes et dates attendues |
+| Transformation | Quatre stations, validité = 1, valeurs finies ≥ 0 |
+| Révisions | Export récent prioritaire, doublons identiques supprimés |
+| Agrégation | Moyenne horaire puis journalière, couverture calculée |
+| Publication | ≥ 30 jours, dates uniques et continues, journée courante exclue |
+| Version | Pas de recul, SHA-256, pointeur latest après validation |
+
+Aucune imputation ; aucun seuil minimal horaire NO₂. Fenêtre de révision : six jours avant la dernière observation.
+
+---
+
+<!-- _class: features compact -->
+<!-- _footer: 'Source : [Architecture physique — météo](https://bessonm.github.io/air-quality-prediction/arch/physic/)' -->
+
+# Contrôles météo — Open-Meteo
 
 | Contrôle | Règle |
 |---|---|
-| Mesures NO₂ | Validité = 1, valeurs finies ≥ 0, quatre stations |
-| Doublons et révisions | Dédupliquer, privilégier les exports récents |
-| Publication NO₂ | ≥ 30 jours, dates uniques et continues, journée en cours exclue, sans imputation |
-| Météo J+1 | Couverture de 100 % des cinq variables, bornes physiques, UTC et fraîcheur ≤ 24 h |
-| Traçabilité | Données brutes, rapports et versions conservés dans S3 |
+| Structure | UTC, dates uniques, unités harmonisées |
+| Complétude | 100 % des heures et variables du jour cible |
+| Température / humidité | −60 à 60 °C / 0 à 100 % |
+| Vent / pluie | 0 à 100 m/s / 0 à 1 000 mm |
+| Pression mer | 850 à 1 100 hPa |
+| Fraîcheur et cible | ≤ 24 h, J+1 UTC, aucune imputation |
 
-<!--
-25 s
-- ETL quotidien, révisions récentes
-- Contrôles à la publication et à l’inférence
-- Pas d’imputation, repli sans météo
--->
+Si la météo est invalide, incomplète ou périmée : prédiction météo refusée. Le modèle sans météo ne dépend pas des prévisions météo.
 
 ---
 
-<!-- _class: features -->
-<!-- _header: "AIFS / Annexes" -->
+<!-- _class: features compact -->
+<!-- _footer: 'Source : [Manifeste MLflow](https://github.com/bessonm/air-quality-prediction/blob/test/artifacts/prophet_mlflow_aws/models.json)' -->
 
-# Protocole commun du MVP
+# Résultats détaillés et protocole
 
-![w:1080](assets/protocole.svg)
+| Modèle | MAE | RMSE |
+|---|---:|---:|
+| Persistance | 5,89 | 8,03 |
+| Prophet sans météo | 6,41 | 8,42 |
+| Prophet avec météo | **4,53** | **5,91** |
 
-**MAE / RMSE** en µg/m³ — mêmes 360 journées.
+360 journées communes, µg/m³.
 
-<!--
-Les deux Prophet sont figés, la persistance exploite la veille supposée disponible. Les dates effectives du manifeste sont 2015-01-01 à 2025-11-21 et 2025-11-25 à 2026-11-23. Les scores ne sont pas issus d'une simulation fidèle de l'exploitation. Le manifeste conserve une empreinte du dataset et le commit, mais git_dirty=true : conserver également le dataset et les modifications locales pour une reproduction exacte.
--->
+Train : 01/01/2015 – 21/11/2025. Test : 25/11/2025 – 23/11/2026.
 
----
-
-<!-- _class: features -->
-<!-- _header: "AIFS / Annexes" -->
-
-# Observabilité : existant et suite
-
-| Déjà en place | À construire |
-| :--- | :--- |
-| Logs et rapports ETL | Alertes automatiques |
-| Santé API, âge des données | Tableau de bord de supervision |
-| Latence des succès API | Mesure des erreurs en production |
-| Versions des données / modèles | Dérive et réentraînement contrôlé |
-
-<!--
-La santé API ne vérifie pas toute la chaîne. Première étape : historiser les prévisions avec origine, cible, version du modèle et de la météo, puis les rapprocher des observations quand elles arrivent. Ensuite alertes et politique champion/challenger.
--->
+Limites : 
+  - météo observée du jour cible
+  - Montsouris ≠ maille
+  - Manifeste `git_dirty=true` : reproductibilité exacte conditionnée à la conservation des modifications locales et du dataset
 
 ---
 
-<!-- _class: features -->
-<!-- _header: "AIFS / Annexes" -->
+<!-- _class: features compact -->
+<!-- _footer: 'Source : [Architecture physique](https://bessonm.github.io/air-quality-prediction/arch/physic/) · [Compose](https://github.com/bessonm/air-quality-prediction/blob/test/compose.mlflow.yaml)' -->
 
-# Industrialisation : prochaines étapes
+# MLflow : suivi, registre et serving séparés
 
-![w:1080](assets/ci-cd.svg)
+```mermaid
+flowchart LR
+    T[Training local] --> R[Tracking / Registry]
+    R <--> DB[(SQLite persistant)]
+    T --> S[(Artefacts S3)]
+    R --> A[Serving baseline]
+    R --> B[Serving météo]
+    S --> A
+    S --> B
+    F[FastAPI] -->|Date| A
+    F -->|Date et météo| B
+```
 
-- Réorganiser notebooks et scripts réutilisables
-- Harmoniser uv et Docker
-- Automatiser tests, provisioning et déploiements
+---
 
-<!--
-Architecture cible, non réalisée : Terraform, GitHub Actions, registre d'images, OIDC et éventuellement Systems Manager. Sécuriser HTTPS, prévoir restauration SQLite et rollback. La CI documentaire existante n'est pas une CI/CD de l'application.
--->
+<!-- _class: features compact -->
+<!-- _footer: 'Source : [Notebook 010](https://github.com/bessonm/air-quality-prediction/blob/test/notebooks/eda/010-analyse_correlation_meteo.ipynb)' -->
+
+# Corrélations exploratoires Pearson et Spearman
+
+| Variable MVP | Pearson | Spearman | Retard (jours) |
+|---|---:|---:|---:|
+| Température moyenne | −0,405 | −0,432 | 2 |
+| Vent moyen | −0,433 | −0,426 | 0 |
+| Humidité moyenne | +0,251 | +0,277 | 13 |
+| Pression mer | +0,251 | +0,255 | 1 |
+| Précipitations | −0,089 | −0,119 | 0 |
+
+Maximum absolu de Spearman parmi les lags 0–30 ; Pearson au même lag. Les retards ne correspondent pas aux entrées du Prophet déployé. Corrélation ≠ causalité ni apport individuel démontré.

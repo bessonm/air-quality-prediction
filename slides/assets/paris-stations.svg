@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="380" viewBox="0 0 810 285" role="img" aria-labelledby="title desc">
+<title id="title">Les quatre stations de fond NO₂ dans les arrondissements de Paris</title>
+<desc id="desc">Carte administrative simplifiée de Paris. Les stations Paris 18e, 12e, 13e et 7e sont placées selon les coordonnées de la documentation AirRoute. Contours : Ville de Paris, Direction de l'Urbanisme, données ODbL.</desc>
+<style>.district {stroke:#8da5b5;stroke-width:1.15;stroke-linejoin:round;fill:#eaf0f5}.selected {fill:#b8e3df;stroke:#679c9a}.num {font:600 10.5px system-ui,sans-serif;fill:#52687a;text-anchor:middle;dominant-baseline:middle}.station {fill:#007f89;stroke:white;stroke-width:2.4}.legend {font-family:system-ui,sans-serif;fill:#10243a}</style>
+<g transform="translate(1,-23)">
+<path class="district" d="M226,131L231,136L270,150L258,177L244,165L213,151L221,133L226,131Z"/>
+<path class="district" d="M271,147L270,150L231,136L226,131L249,125L276,133L271,147Z"/>
+<path class="district" d="M294,138L300,151L303,172L291,168L281,160L268,154L276,133L294,138Z"/>
+<path class="district" d="M303,172L305,180L300,197L296,200L286,191L258,177L268,154L281,160L291,168L303,172Z"/>
+<path class="district" d="M296,200L299,204L291,218L272,227L243,219L258,177L286,191L296,200Z"/>
+<path class="district" d="M258,177L243,219L204,198L227,184L236,165L235,162L244,165L258,177Z"/>
+<path class="district selected" d="M174,186L153,165L162,156L169,151L208,149L235,162L236,165L227,184L199,201L193,195L187,197L174,186Z"/>
+<path class="district" d="M222,132L213,151L208,149L176,150L163,120L169,108L225,92L224,120L222,132Z"/>
+<path class="district" d="M249,96L267,91L264,129L249,125L222,132L224,120L225,92L229,89L249,96Z"/>
+<path class="district" d="M296,89L303,90L307,94L307,108L320,125L294,138L264,129L267,91L296,89Z"/>
+<path class="district" d="M356,177L361,185L362,195L323,187L305,180L300,151L294,138L320,125L339,151L344,164L353,170L356,177Z"/>
+<path class="district selected" d="M390,237L406,231L401,211L406,205L411,213L434,215L436,205L441,205L441,201L452,201L452,204L482,211L489,216L497,228L495,235L488,244L487,254L490,255L483,279L475,285L435,281L434,278L429,278L426,271L421,266L384,261L368,248L345,259L296,200L300,197L305,180L323,187L394,199L385,236L390,237Z"/>
+<path class="district selected" d="M316,224L345,259L327,271L294,287L279,288L273,280L262,288L257,288L258,277L252,265L253,223L272,227L291,218L299,204L316,224Z"/>
+<path class="district" d="M237,216L253,223L252,265L258,277L257,288L233,285L234,281L175,261L211,216L213,219L214,215L220,208L237,216Z"/>
+<path class="district" d="M171,183L187,197L193,195L199,201L204,198L220,208L214,215L213,219L211,216L175,261L158,255L133,240L121,253L111,253L110,243L115,238L110,234L102,236L126,198L153,165L171,183Z"/>
+<path class="district" d="M124,107L130,108L134,106L163,120L176,150L166,153L157,161L126,198L102,236L87,233L80,221L80,210L82,202L63,196L57,189L28,179L31,161L36,145L43,132L59,126L69,113L86,119L94,101L124,107Z"/>
+<path class="district" d="M163,120L134,106L136,94L145,83L212,42L230,41L221,80L225,92L169,108L163,120Z"/>
+<path class="district selected" d="M298,86L296,89L267,91L249,96L229,89L225,92L221,80L230,41L307,39L307,54L310,57L306,61L298,86Z"/>
+<path class="district" d="M343,40L355,49L359,60L364,91L372,98L381,101L384,107L368,114L344,116L320,125L307,108L307,94L303,90L296,89L300,83L306,61L310,57L307,54L307,39L334,38L343,40Z"/>
+<path class="district" d="M388,115L394,199L362,195L361,185L353,170L344,164L339,151L320,125L344,116L368,114L384,107L388,115Z"/>
+<g class="num">
+<text x="242" y="153">1</text><text x="254" y="136">2</text><text x="287" y="152">3</text><text x="283" y="176">4</text><text x="269" y="205">5</text><text x="235" y="192">6</text><text x="196" y="171">7</text><text x="197" y="123">8</text><text x="244" y="110">9</text><text x="289" y="113">10</text><text x="325" y="163">11</text><text x="409" y="239">12</text><text x="307" y="264">13</text><text x="223" y="249">14</text><text x="159" y="218">15</text><text x="100" y="159">16</text><text x="186" y="81">17</text><text x="283" y="58">18</text><text x="335" y="81">19</text><text x="366" y="150">20</text>
+</g>
+<g class="station"><circle cx="262" cy="68" r="6.4"/><circle cx="352" cy="226" r="6.4"/><circle cx="288" cy="251" r="6.4"/><circle cx="160" cy="168" r="6.4"/></g>
+</g>
+<g class="legend">
+<circle cx="550" cy="47" r="6.4" class="station"/><text x="566" y="52" font-size="14" font-weight="700">Station de mesure</text>
+<rect x="543" y="68" width="14" height="14" rx="2" fill="#b8e3df" stroke="#679c9a"/><text x="566" y="80" font-size="13">Arrondissement concerné</text>
+<text x="544" y="116" font-size="17" font-weight="700" fill="#007f89">Paris 18e</text><text x="544" y="132" font-size="12" fill="#52687a">Nord</text>
+<text x="544" y="156" font-size="17" font-weight="700" fill="#007f89">Paris 12e</text><text x="544" y="172" font-size="12" fill="#52687a">Est / sud-est</text>
+<text x="544" y="196" font-size="17" font-weight="700" fill="#007f89">Paris 13e</text><text x="544" y="212" font-size="12" fill="#52687a">Sud-est</text>
+<text x="544" y="236" font-size="17" font-weight="700" fill="#007f89">Paris 7e</text><text x="544" y="252" font-size="12" fill="#52687a">Ouest</text>
+</g>
+</svg>
